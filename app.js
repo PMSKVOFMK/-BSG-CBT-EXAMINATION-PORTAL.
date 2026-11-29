@@ -92,10 +92,12 @@ function buildAdminWorkspace(root,studentProfiles=[]){
  sidebar.innerHTML='<div class="samagam-side-brand"><span>⚜</span><div><b>STAFF WORKSPACE</b><small>Super Admin Control Desk</small></div></div><div class="samagam-nav-label">MAIN MENU</div>';
  const nav=document.createElement("nav");nav.className="samagam-nav";const pages=document.createElement("div");pages.className="samagam-pages";
  const add=(id,title,nodes)=>{const p=document.createElement("section");p.className="samagam-page";p.dataset.page=id;const h=document.createElement("div");h.className="samagam-page-heading";h.innerHTML='<span class="eyebrow">BHARAT SCOUTS &amp; GUIDES · CBT</span><h2>'+title+'</h2>';p.appendChild(h);nodes.filter(Boolean).forEach(n=>p.appendChild(n));pages.appendChild(p)};
- const items=[["overview","▦","Dashboard"],["students","♙","Student Register"],["examiners","♙","Examiner Profiles"],["exams","◷","Examination Management"],["reports","▤","Results & Exports"],["lms","▣","LMS · Coming Soon"]];
+ const items=[["overview","▦","Dashboard"],["slides","▣","Homepage Slideshow"],["students","♙","Student Register"],["examiners","♙","Examiner Profiles"],["exams","◷","Examination Management"],["reports","▤","Results & Exports"],["lms","▣","LMS · Coming Soon"]];
  items.forEach(([id,ic,title])=>{const b=document.createElement("button");b.type="button";b.dataset.page=id;b.innerHTML='<span class="nav-icon">'+ic+'</span><span>'+title+'</span><span class="nav-chevron">›</span>';b.addEventListener("click",()=>{pages.querySelectorAll(".samagam-page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));applyPortalLanguage()});nav.appendChild(b)});
  sidebar.appendChild(nav);const foot=document.createElement("div");foot.className="samagam-side-foot";foot.textContent="Super Admin · Full administration access";sidebar.appendChild(foot);
  add("overview","Dashboard Overview",[stats,notice]);
+ const slideManager=buildHomepageSlideManager();
+ add("slides","Homepage Slideshow",[slideManager]);
  add("students","Student Register",[studentRegister]);
  add("examiners","Examiner Profiles",[profile]);
  const lmsNotice=document.createElement("section");lmsNotice.className="data-card lms-coming-soon";lmsNotice.innerHTML='<div class="card-kicker">FUTURE MODULE</div><h3>Learning Management System</h3><p class="muted">Coming in Future</p><p class="muted tiny">This section is reserved for learning materials, lessons, practice activities and learning progress. It is not active yet.</p>';
@@ -479,6 +481,66 @@ function showStaffPortal(){
  $("welcome").classList.add("hidden");$("auth").classList.add("hidden");$("dashboard").classList.add("hidden");
  $("staff-hub").classList.remove("hidden");
 }
+
+let homepageSlides=[],homepageSlideIndex=0,homepageSlideTimer=null;
+const fallbackHomepageSlides=[
+ {title:"Excellence through knowledge.",subtitle:"Computer-Based Examination and digital learning for Bharat Scouts & Guides.",image_url:"",cta_label:"Student Examination Login",cta_url:"#/login/student"},
+ {title:"Learn · Lead · Serve.",subtitle:"Discover Scouting skills, teamwork, service and leadership.",image_url:"",cta_label:"Explore learning",cta_url:"#/login/student"},
+ {title:"Your learning journey starts here.",subtitle:"Access assigned examinations, learning resources and published results.",image_url:"",cta_label:"Open student portal",cta_url:"#/login/student"}
+];
+function renderHomepageSlide(index){
+ const slides=homepageSlides.length?homepageSlides:fallbackHomepageSlides;
+ homepageSlideIndex=(index+slides.length)%slides.length;
+ const s=slides[homepageSlideIndex],banner=$("welcome")?.querySelector(".welcome-banner");
+ if(!banner)return;
+ const title=banner.querySelector(".welcome-copy h1"),desc=banner.querySelector(".welcome-copy p"),cta=banner.querySelector(".hero-action"),img=$("hero-slide-image"),dots=$("hero-dots");
+ if(title)title.textContent=s.title||"Learn · Lead · Serve.";
+ if(desc)desc.textContent=s.subtitle||"Explore learning and assessment resources.";
+ if(cta){cta.textContent=(s.cta_label||"Explore")+" →";cta.onclick=()=>{const target=String(s.cta_url||"#/login/student");if(target.startsWith("#"))location.hash=target.slice(1);else if(/^https?:\/\//i.test(target))window.open(target,"_blank","noopener,noreferrer")}}
+ if(img){if(s.image_url&&/^https:\/\//i.test(s.image_url)){img.src=s.image_url;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}}
+ if(dots){dots.replaceChildren();slides.forEach((_,i)=>{const d=document.createElement("button");d.type="button";d.className=i===homepageSlideIndex?"active":"";d.setAttribute("aria-label","Go to slide "+(i+1));d.addEventListener("click",()=>{renderHomepageSlide(i);restartHomepageSlideTimer()});dots.appendChild(d)})}
+}
+function restartHomepageSlideTimer(){if(homepageSlideTimer)clearInterval(homepageSlideTimer);homepageSlideTimer=setInterval(()=>renderHomepageSlide(homepageSlideIndex+1),7000)}
+async function loadHomepageSlides(){
+ if(!db){renderHomepageSlide(0);restartHomepageSlideTimer();return}
+ const {data,error}=await db.from("homepage_slides").select("id,title,subtitle,image_url,cta_label,cta_url,display_order").eq("is_active",true).order("display_order",{ascending:true}).order("created_at",{ascending:true});
+ homepageSlides=!error&&data?.length?data:fallbackHomepageSlides;
+ renderHomepageSlide(0);restartHomepageSlideTimer();
+}
+function buildHomepageSlideManager(){
+ const card=document.createElement("section");card.className="data-card slide-manager";
+ card.innerHTML='<div class="card-kicker">PUBLIC HOMEPAGE · SUPER ADMIN</div><h3>Manage homepage slideshow</h3><p class="muted tiny">Add a featured banner for events, notices or learning highlights. Use an HTTPS image URL from an image host you trust. Slides rotate every 7 seconds.</p><form id="homepage-slide-form" class="form-grid"><label>Slide title<input name="title" required maxlength="100" placeholder="e.g. Explore Scouting"></label><label>Button label<input name="cta_label" maxlength="32" value="Explore"></label><label class="wide">Short description<textarea name="subtitle" maxlength="280" rows="2" required placeholder="Write a short announcement or introduction"></textarea></label><label class="wide">Image URL (HTTPS)<input name="image_url" type="url" required placeholder="https://example.com/scout-event.jpg"></label><label>Button destination<input name="cta_url" value="#/login/student" required placeholder="#/login/student or https://..."></label><label>Display order<input name="display_order" type="number" min="0" step="1" value="0"></label><div class="wide"><button class="primary" type="submit">Add homepage slide</button></div></form><div id="homepage-slide-feedback" class="muted tiny" aria-live="polite"></div><div class="section-title"><h2>Saved slides</h2></div><div id="homepage-slide-list" class="homepage-slide-list"><p class="muted tiny">Loading slides…</p></div>';
+ const form=card.querySelector("#homepage-slide-form"),list=card.querySelector("#homepage-slide-list"),feedback=card.querySelector("#homepage-slide-feedback");
+ async function refresh(){
+  const {data,error}=await db.from("homepage_slides").select("*").order("display_order",{ascending:true}).order("created_at",{ascending:true});
+  if(error){list.textContent="Could not load slides: "+error.message;return}
+  list.replaceChildren();
+  if(!data?.length){list.textContent="No saved slides yet. Add the first one above.";return}
+  data.forEach(slide=>{
+   const row=document.createElement("div");row.className="homepage-slide-row";
+   const details=document.createElement("div");details.innerHTML="<b></b><small></small><small></small>";details.children[0].textContent=slide.title;details.children[1].textContent=slide.subtitle;details.children[2].textContent=(slide.is_active?"Published":"Hidden")+" · Order "+slide.display_order;
+   const actions=document.createElement("div");actions.className="action-row";
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=slide.is_active?"Hide":"Publish";
+   toggle.addEventListener("click",async()=>{const {error}=await db.from("homepage_slides").update({is_active:!slide.is_active}).eq("id",slide.id);if(error){feedback.textContent=error.message;return}await refresh();await loadHomepageSlides()});
+   const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Delete";
+   remove.addEventListener("click",async()=>{if(!confirm("Delete this homepage slide?"))return;const {error}=await db.from("homepage_slides").delete().eq("id",slide.id);if(error){feedback.textContent=error.message;return}await refresh();await loadHomepageSlides()});
+   actions.append(toggle,remove);row.append(details,actions);list.appendChild(row);
+  });
+ }
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();if(currentRole!=="admin")return;
+  const fd=new FormData(form),slide={title:String(fd.get("title")||"").trim(),subtitle:String(fd.get("subtitle")||"").trim(),image_url:String(fd.get("image_url")||"").trim(),cta_label:String(fd.get("cta_label")||"Explore").trim(),cta_url:String(fd.get("cta_url")||"#/login/student").trim(),display_order:Number(fd.get("display_order")||0),is_active:true,created_by:currentProfile.id};
+  if(!/^https:\/\//i.test(slide.image_url)){feedback.textContent="Please use a secure HTTPS image URL.";return}
+  const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Saving slide…";
+  const {error}=await db.from("homepage_slides").insert(slide);
+  btn.disabled=false;btn.textContent="Add homepage slide";
+  if(error){feedback.textContent="Could not save slide: "+error.message;return}
+  feedback.textContent="Slide saved and published.";form.reset();form.elements.cta_label.value="Explore";form.elements.cta_url.value="#/login/student";form.elements.display_order.value="0";
+  await refresh();await loadHomepageSlides();
+ });
+ refresh();return card;
+}
+
 function routePortal(){
  const route=location.hash.toLowerCase().replace(/\/$/,"");
  $("staff-hub").classList.add("hidden");
@@ -490,6 +552,9 @@ function routePortal(){
 }
 window.addEventListener("hashchange",routePortal);
 routePortal();
+loadHomepageSlides();
+$("hero-prev")?.addEventListener("click",()=>{renderHomepageSlide(homepageSlideIndex-1);restartHomepageSlideTimer()});
+$("hero-next")?.addEventListener("click",()=>{renderHomepageSlide(homepageSlideIndex+1);restartHomepageSlideTimer()});
 if(db){
  db.auth.getSession().then(({data,error})=>{
   if(error){console.warn("Session restore:",error.message);return}

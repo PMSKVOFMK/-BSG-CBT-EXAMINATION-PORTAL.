@@ -225,20 +225,58 @@ async function buildExaminerWorkspace(root){
  const examNodes=[];let node=examTitle;if(node){examNodes.push(node);node=node.nextElementSibling;while(node&&node!==submissionTitle){const next=node.nextElementSibling;examNodes.push(node);node=next;}}
  const submissionNodes=[];if(submissionTitle){submissionNodes.push(submissionTitle);node=submissionTitle.nextElementSibling;while(node&&node!==monitoring&&!node.classList.contains("notice")){const next=node.nextElementSibling;submissionNodes.push(node);node=next;}}
  const notice=[...root.querySelectorAll(".notice")].at(-1);
- const {data:candidates,error:candidateError}=await db.from("profiles").select("full_name,candidate_id,email,bsg_uid,section,candidate_level,created_at").eq("role","student").eq("section",currentProfile.section).order("created_at",{ascending:false}).limit(250);
+ const {data:candidates,error:candidateError}=await db.from("profiles").select("id,full_name,candidate_id,email,bsg_uid,section,candidate_level,created_at").eq("role","student").eq("section",currentProfile.section).order("created_at",{ascending:false}).limit(250);
  const candidateRegister=document.createElement("section");candidateRegister.className="data-card";candidateRegister.innerHTML='<div class="section-title"><h2>Student Login Register</h2><span class="portal-mark">'+(candidates||[]).length+' ACCOUNTS</span></div><p class="muted tiny">Permanent register saved in the portal database. The initial password is the student BSG UID. Keep this information confidential.</p>'+(candidateError?'<p class="error">'+esc(candidateError.message)+'</p>':(candidates||[]).length?'<div class="table-wrap"><table><thead><tr><th>Student Login ID</th><th>Student Name</th><th>Initial Password (BSG UID)</th><th>Section</th><th>Level</th><th>Created</th></tr></thead><tbody>'+(candidates||[]).map(p=>'<tr><td><b>'+esc(p.candidate_id||"—")+'</b></td><td>'+esc(p.full_name||"")+'</td><td><b>'+esc(p.bsg_uid||"Not available")+'</b></td><td>'+esc((p.section||"").toUpperCase())+'</td><td>'+esc(p.candidate_level||"")+'</td><td>'+(p.created_at?new Date(p.created_at).toLocaleDateString():"—")+'</td></tr>').join("")+'</tbody></table></div>':'<p class="muted">No student accounts are registered for your section yet.</p>');
  const profile=document.createElement("section");profile.className="data-card";profile.innerHTML='<h3>Examiner Profile</h3><div class="credential-row"><span>Full Name</span><b>'+esc(currentProfile.full_name||"")+'</b></div><div class="credential-row"><span>Examiner Login ID</span><b>'+esc(currentProfile.examiner_code||"—")+'</b></div><div class="credential-row"><span>Registered Email</span><b>'+esc(currentProfile.email||"")+'</b></div><div class="credential-row"><span>Assigned Section</span><b>'+esc((currentProfile.section||"").toUpperCase())+'</b></div><p class="muted tiny">Your assigned section controls which candidates you can register and view.</p>';
  const stats=document.createElement("div");stats.className="stats";stats.innerHTML='<div class="tile"><strong>'+(candidates||[]).length+'</strong><span>Registered Students</span></div><div class="tile"><strong>'+examNodes.filter(n=>n.classList.contains("exam-card")).length+'</strong><span>Available Examinations</span></div><div class="tile"><strong>'+submissionNodes.filter(n=>n.classList.contains("data-card")).length+'</strong><span>Submitted Scripts</span></div><div class="tile"><strong>'+esc((currentProfile.section||"").toUpperCase())+'</strong><span>Assigned Section</span></div>';
  const shell=document.createElement("div");shell.className="samagam-layout";const sidebar=document.createElement("aside");sidebar.className="samagam-sidebar";
  sidebar.innerHTML='<div class="samagam-side-brand"><span>⚜</span><div><b>BSG WORKSPACE</b><small>Examination Control</small></div></div><div class="samagam-nav-label">MAIN MENU</div>';
  const nav=document.createElement("nav");nav.className="samagam-nav";const pages=document.createElement("div");pages.className="samagam-pages";
- const items=[["overview","⌂","Overview"],["profile","♙","My Profile"],["registration","▣","Student Registration"],["candidates","▤","Student Login Register"],["exams","◷","Examination Assignment"],["scripts","▥","Submitted Answer Sheets"],["monitoring","◉","Remote Monitoring"]];
+ const items=[["overview","⌂","Overview"],["profile","♙","My Profile"],["registration","▣","Student Registration"],["candidates","▤","Student Login Register"],["exams","◷","Examination Assignment"],["scripts","▥","Submitted Answer Sheets"],["monitoring","◉","Remote Monitoring"],["attendance","✓","Patrol Attendance"]];
  const addPage=(id,title,nodes=[])=>{const page=document.createElement("section");page.className="samagam-page";page.dataset.page=id;const h=document.createElement("div");h.className="samagam-page-heading";h.innerHTML='<span class="eyebrow">BSG EXAMINATION MANAGEMENT</span><h2>'+title+'</h2>';page.appendChild(h);nodes.filter(Boolean).forEach(n=>page.appendChild(n));pages.appendChild(page)};
  items.forEach(([id,icon,title])=>{const b=document.createElement("button");b.type="button";b.dataset.page=id;b.dataset.title=title;b.innerHTML='<span class="nav-icon">'+icon+'</span><span>'+title+'</span><span class="nav-chevron">›</span>';b.addEventListener("click",()=>openAdminModule(id));nav.appendChild(b)});
  sidebar.appendChild(nav);const foot=document.createElement("div");foot.className="samagam-side-foot";foot.textContent="Section-restricted examiner access";sidebar.appendChild(foot);
  addPage("overview","Overview",[stats,notice]);addPage("profile","My Profile",[profile]);addPage("registration","Student Registration",[reg,bulk]);addPage("candidates","Student Login Register",[candidateRegister]);addPage("exams","Examination Assignment",examNodes);addPage("scripts","Submitted Answer Sheets",submissionNodes);addPage("monitoring","Remote Monitoring",[monitoring]);
+ const attendanceCard=buildAttendanceCard(candidates||[]);addPage("attendance","Patrol Attendance",[attendanceCard]);
  shell.appendChild(sidebar);shell.appendChild(pages);root.replaceChildren(shell);openAdminModule("overview");applyPortalLanguage();
 }
+
+function buildAttendanceCard(candidates){
+ const card=document.createElement("section");card.className="data-card attendance-card";
+ const today=new Date();const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const roster=(candidates||[]).filter(p=>p.id);
+ card.innerHTML='<div class="card-kicker">QUICK DIGITAL REGISTER</div><h3>Mark patrol attendance</h3><p class="muted tiny">Choose the patrol and date, then mark each member. Records are saved to the shared portal database.</p>'+
+ '<form id="patrol-attendance-form"><div class="form-grid">'+
+ '<label>Patrol / Company name<input name="patrol_name" required maxlength="80" placeholder="Example: Scout Patrol A"></label>'+
+ '<label>Attendance date<input name="attendance_date" type="date" required value="'+localDate+'"></label>'+
+ '<label class="wide">Activity / meeting note (optional)<textarea name="note" rows="2" maxlength="500" placeholder="Regular meeting, hike, service activity…"></textarea></label>'+
+ '</div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Student ID</th><th>Attendance</th></tr></thead><tbody>'+
+ (roster.map(p=>'<tr><td>'+esc(p.full_name||"Student")+'</td><td>'+esc(p.candidate_id||"—")+'</td><td><select name="status_'+esc(p.id)+'"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="excused">Excused</option></select></td></tr>').join("")||'<tr><td colspan="3">No registered students are available for your assigned section.</td></tr>')+
+ '</tbody></table></div><div class="action-row"><button class="primary" type="submit" '+(roster.length?'':'disabled')+'>Save attendance</button></div></form>'+
+ '<div class="section-title"><h2>Recent attendance records</h2></div><div id="attendance-history"><p class="muted tiny">Loading saved records…</p></div>';
+ const form=card.querySelector("#patrol-attendance-form");
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const fd=new FormData(form);const patrol=String(fd.get("patrol_name")||"").trim();const date=String(fd.get("attendance_date")||"");
+  if(!patrol||!date)return toast("Enter the patrol name and attendance date.");
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Saving attendance…";
+  const sessionPayload={section:currentProfile.section,patrol_name:patrol,attendance_date:date,note:String(fd.get("note")||"").trim(),marked_by:currentProfile.id};
+  const {data:session,error:sessionError}=await db.from("attendance_sessions").upsert(sessionPayload,{onConflict:"section,patrol_name,attendance_date"}).select("id").single();
+  if(sessionError){button.disabled=false;button.textContent="Save attendance";return toast(sessionError.message);}
+  const records=roster.map(p=>({session_id:session.id,student_id:p.id,attendance_status:String(fd.get("status_"+p.id)||"present")}));
+  const {error:recordError}=await db.from("attendance_records").upsert(records,{onConflict:"session_id,student_id"});
+  button.disabled=false;button.textContent="Save attendance";
+  if(recordError)return toast(recordError.message);
+  toast("Attendance saved successfully.");await loadAttendanceHistory(card);
+ });
+ loadAttendanceHistory(card);return card;
+}
+async function loadAttendanceHistory(card){
+ const host=card.querySelector("#attendance-history");if(!host)return;
+ const {data,error}=await db.from("attendance_sessions").select("id,patrol_name,attendance_date,note,attendance_records(attendance_status)").eq("section",currentProfile.section).order("attendance_date",{ascending:false}).limit(10);
+ if(error){host.innerHTML='<p class="error">'+esc(error.message)+'</p>';return;}
+ host.innerHTML=(data||[]).map(s=>{const counts={present:0,absent:0,late:0,excused:0};(s.attendance_records||[]).forEach(r=>counts[r.attendance_status]=(counts[r.attendance_status]||0)+1);return '<div class="event-row"><b>'+esc(s.patrol_name)+'</b><span>'+esc(s.attendance_date)+'</span><small>Present '+counts.present+' · Absent '+counts.absent+' · Late '+counts.late+' · Excused '+counts.excused+'</small></div>'}).join("")||'<p class="muted tiny">No attendance records saved yet.</p>';
+}
+
 async function saveMark(id){const marks=Number($("mark-"+id).value);if(!Number.isFinite(marks)||marks<0)return toast("Invalid mark.");const {error}=await db.from("answers").update({marks_awarded:marks}).eq("id",id);toast(error?error.message:"Marks saved")}
 async function publishResult(id){const {data:ans,error}=await db.from("answers").select("marks_awarded,auto_marks").eq("submission_id",id);if(error)return toast(error.message);const total=(ans||[]).reduce((n,a)=>n+Number(a.marks_awarded??a.auto_marks??0),0);const {error:e}=await db.from("submissions").update({status:"published",marks_awarded:total,published_at:new Date().toISOString()}).eq("id",id);toast(e?e.message:"Result published: "+total+" marks")}
 async function publishResults(examId){

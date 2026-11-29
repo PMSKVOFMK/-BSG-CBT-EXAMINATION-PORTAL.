@@ -300,3 +300,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Simple patrol attendance form */
 .attendance-card .table-wrap{overflow-x:auto}.attendance-card table{width:100%;border-collapse:collapse}.attendance-card th,.attendance-card td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}.attendance-card select{min-width:120px;padding:9px;border:1px solid #cbd6e4;border-radius:9px;background:#fff;color:var(--ink);font:inherit}.attendance-card .event-row{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.attendance-card .event-row small{grid-column:1/-1;color:var(--muted)}
+
+/* TCLM / OYMS-inspired purple-white public homepage refresh */
+:root{--navy:#45205f;--blue:#62358a;--gold:#e8b94f;--ink:#29243a;--muted:#706b7e;--bg:#f5f3f8;--line:#e7e0ed}
+body{background:#f6f4f9}
+.portal-header{background:#fff;border-bottom:3px solid #6a3b8d;box-shadow:0 3px 14px #32144c0b}
+.portal-header .brand-crest{background:#f0e8f6;color:#51266f}
+.portal-header .brand b{color:#45205f}
+.portal-header .staff-link{background:#f1eaf7;color:#51266f;border-radius:9px;padding:10px 14px;text-decoration:none;font-weight:750}
+.welcome-banner{background:linear-gradient(120deg,#492265 0%,#683b8b 58%,#8a5aa5 100%);border-radius:24px;color:#fff;box-shadow:0 16px 36px #48245f24}
+.welcome-banner .eyebrow,.welcome-banner h1,.welcome-banner p{color:#fff}
+.welcome-banner h1 em{color:#f6d98b}
+.welcome-meta span{background:#ffffff20;border:1px solid #ffffff38;color:#fff}
+.welcome-visual{background:radial-gradient(circle at center,#fff 0 22%,transparent 23%),linear-gradient(145deg,#f4eafa,#e6d8ef)}
+.visual-orbit{border-color:#d6b65e;color:#51266f}
+.hero-action,.primary{background:#62358a}
+.primary:hover,.hero-action:hover{background:#4e286e}
+.section-heading h2{color:#45205f}
+.portal-mark{color:#77528f}
+.student-access{border-color:#e5d9ed;box-shadow:0 8px 25px #43205c0a}
+.student-symbol{background:#f0e8f6;color:#62358a}
+.explore-bsg{margin:36px 0 24px}
+.bsg-section-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.bsg-section-card{background:#fff;border:1px solid #e7deee;border-radius:16px;padding:19px;box-shadow:0 7px 22px #43205c08}
+.bsg-section-card h3{color:#51266f;margin:10px 0 5px}
+.bsg-section-card p{font-size:13px;line-height:1.55;color:#706b7e;margin:0}
+.section-emblem{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#f1e9f7;color:#62358a;font-size:22px}
+.portal-feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:15px}
+.portal-feature{display:flex;gap:12px;align-items:flex-start;background:#eee7f4;border:1px solid #e5d9ed;border-radius:14px;padding:16px}
+.portal-feature>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#62358a;color:white;font-size:18px}
+.portal-feature b,.portal-feature small{display:block}
+.portal-feature b{color:#45205f;font-size:13px}
+.portal-feature small{color:#706b7e;font-size:12px;line-height:1.5;margin-top:4px}
+.staff-access{border-color:#e5d9ed}
+.auth-intro h1{color:#45205f}
+.auth-card{border-color:#e5d9ed}
+.auth-card .mini-crest{background:#f1e9f7;color:#62358a}
+.tile strong{color:#51266f}
+@media(max-width:760px){.bsg-section-grid{grid-template-columns:repeat(2,1fr)}.portal-feature-grid{grid-template-columns:1fr}.header-right{gap:10px;flex-wrap:wrap;justify-content:flex-end}.welcome-banner{border-radius:18px}}

@@ -297,3 +297,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Super Admin Student Register and future LMS module */
 .admin-student-register h3,.lms-coming-soon h3{color:var(--navy);margin:8px 0}.student-search-label{display:block;color:#344b64;font-size:12px;font-weight:800;margin:16px 0}.student-search-label input{display:block;width:100%;max-width:520px;height:43px;margin-top:7px;padding:0 13px;border:1px solid #cbd6e2;border-radius:9px;font:inherit}.admin-student-register .table-wrap{margin-top:12px}.admin-student-register .examiner-table th,.admin-student-register .examiner-table td{white-space:nowrap}.lms-coming-soon{background:linear-gradient(135deg,#fff,#f4f8fc);border-style:dashed}
+
+/* Simple patrol attendance form */
+.attendance-card .table-wrap{overflow-x:auto}.attendance-card table{width:100%;border-collapse:collapse}.attendance-card th,.attendance-card td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}.attendance-card select{min-width:120px;padding:9px;border:1px solid #cbd6e4;border-radius:9px;background:#fff;color:var(--ink);font:inherit}.attendance-card .event-row{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.attendance-card .event-row small{grid-column:1/-1;color:var(--muted)}

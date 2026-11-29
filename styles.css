@@ -338,3 +338,15 @@ body{background:#f6f4f9}
 .auth-card .mini-crest{background:#f1e9f7;color:#62358a}
 .tile strong{color:#51266f}
 @media(max-width:760px){.bsg-section-grid{grid-template-columns:repeat(2,1fr)}.portal-feature-grid{grid-template-columns:1fr}.header-right{gap:10px;flex-wrap:wrap;justify-content:flex-end}.welcome-banner{border-radius:18px}}
+
+/* Clear getting-started guide and accessible homepage details */
+.portal-howto{margin:30px 0 24px;padding:22px;background:#fff;border:1px solid #e7deee;border-radius:18px;box-shadow:0 7px 22px #43205c08}
+.portal-howto .section-heading{margin-bottom:14px}
+.howto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.howto-grid article{display:flex;gap:12px;align-items:flex-start;padding:15px;border-radius:13px;background:#f7f3fa;border:1px solid #eee6f3}
+.howto-grid article>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#62358a;color:#fff;font-weight:850;font-size:12px}
+.howto-grid b,.howto-grid small{display:block}
+.howto-grid b{color:#45205f;font-size:14px}
+.howto-grid small{color:#706b7e;font-size:12px;line-height:1.5;margin-top:4px}
+.portal-help-note{margin:14px 0 0;padding:12px 14px;border-left:3px solid #d5b35e;background:#fbf8ef;color:#625536;border-radius:0 9px 9px 0;font-size:12px}
+@media(max-width:760px){.howto-grid{grid-template-columns:1fr}.portal-howto{padding:16px}}

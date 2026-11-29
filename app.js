@@ -509,13 +509,12 @@ async function loadHomepageSlides(){
 }
 function buildHomepageSlideManager(){
  const card=document.createElement("section");card.className="data-card slide-manager";
- card.innerHTML='<div class="card-kicker">PUBLIC HOMEPAGE · SUPER ADMIN</div><h3>Manage homepage slideshow</h3><p class="muted tiny">Add a featured banner for events, notices or learning highlights. Use an HTTPS image URL from an image host you trust. Slides rotate every 7 seconds.</p><form id="homepage-slide-form" class="form-grid"><label>Slide title<input name="title" required maxlength="100" placeholder="e.g. Explore Scouting"></label><label>Button label<input name="cta_label" maxlength="32" value="Explore"></label><label class="wide">Short description<textarea name="subtitle" maxlength="280" rows="2" required placeholder="Write a short announcement or introduction"></textarea></label><label class="wide">Image URL (HTTPS)<input name="image_url" type="url" required placeholder="https://example.com/scout-event.jpg"></label><label>Button destination<input name="cta_url" value="#/login/student" required placeholder="#/login/student or https://..."></label><label>Display order<input name="display_order" type="number" min="0" step="1" value="0"></label><div class="wide"><button class="primary" type="submit">Add homepage slide</button></div></form><div id="homepage-slide-feedback" class="muted tiny" aria-live="polite"></div><div class="section-title"><h2>Saved slides</h2></div><div id="homepage-slide-list" class="homepage-slide-list"><p class="muted tiny">Loading slides…</p></div>';
+ card.innerHTML='<div class="card-kicker">PUBLIC HOMEPAGE · SUPER ADMIN</div><h3>Manage homepage slideshow</h3><p class="muted tiny">Upload a JPG, PNG or WebP image (maximum 5 MB). Slides rotate every 7 seconds.</p><form id="homepage-slide-form" class="form-grid"><label>Slide title<input name="title" required maxlength="100"></label><label>Button label<input name="cta_label" maxlength="32" value="Explore"></label><label class="wide">Short description<textarea name="subtitle" maxlength="280" rows="2" required></textarea></label><label class="wide">Upload slide image<input name="slide_image" type="file" accept="image/jpeg,image/png,image/webp" required></label><label>Button destination<input name="cta_url" value="#/login/student" required></label><label>Display order<input name="display_order" type="number" min="0" step="1" value="0"></label><div class="wide"><button class="primary" type="submit">Upload and publish slide</button></div></form><div id="homepage-slide-feedback" class="muted tiny" aria-live="polite"></div><div class="section-title"><h2>Saved slides</h2></div><div id="homepage-slide-list" class="homepage-slide-list">Loading slides…</div>';
  const form=card.querySelector("#homepage-slide-form"),list=card.querySelector("#homepage-slide-list"),feedback=card.querySelector("#homepage-slide-feedback");
  async function refresh(){
   const {data,error}=await db.from("homepage_slides").select("*").order("display_order",{ascending:true}).order("created_at",{ascending:true});
   if(error){list.textContent="Could not load slides: "+error.message;return}
-  list.replaceChildren();
-  if(!data?.length){list.textContent="No saved slides yet. Add the first one above.";return}
+  list.replaceChildren();if(!data?.length){list.textContent="No saved slides yet.";return}
   data.forEach(slide=>{
    const row=document.createElement("div");row.className="homepage-slide-row";
    const details=document.createElement("div");details.innerHTML="<b></b><small></small><small></small>";details.children[0].textContent=slide.title;details.children[1].textContent=slide.subtitle;details.children[2].textContent=(slide.is_active?"Published":"Hidden")+" · Order "+slide.display_order;
@@ -529,13 +528,19 @@ function buildHomepageSlideManager(){
  }
  form.addEventListener("submit",async e=>{
   e.preventDefault();if(currentRole!=="admin")return;
-  const fd=new FormData(form),slide={title:String(fd.get("title")||"").trim(),subtitle:String(fd.get("subtitle")||"").trim(),image_url:String(fd.get("image_url")||"").trim(),cta_label:String(fd.get("cta_label")||"Explore").trim(),cta_url:String(fd.get("cta_url")||"#/login/student").trim(),display_order:Number(fd.get("display_order")||0),is_active:true,created_by:currentProfile.id};
-  if(!/^https:\/\//i.test(slide.image_url)){feedback.textContent="Please use a secure HTTPS image URL.";return}
-  const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Saving slide…";
+  const fd=new FormData(form),file=fd.get("slide_image");
+  if(!file||!file.size){feedback.textContent="Choose an image first.";return}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="Use JPG, PNG or WebP up to 5 MB.";return}
+  const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Uploading image…";
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path="slides/"+crypto.randomUUID()+"."+ext;
+  const upload=await db.storage.from("homepage-slides").upload(path,file,{contentType:file.type,upsert:false});
+  if(upload.error){btn.disabled=false;btn.textContent="Upload and publish slide";feedback.textContent="Upload failed: "+upload.error.message;return}
+  const {data:pub}=db.storage.from("homepage-slides").getPublicUrl(path);
+  const slide={title:String(fd.get("title")||"").trim(),subtitle:String(fd.get("subtitle")||"").trim(),image_url:pub.publicUrl,cta_label:String(fd.get("cta_label")||"Explore").trim(),cta_url:String(fd.get("cta_url")||"#/login/student").trim(),display_order:Number(fd.get("display_order")||0),is_active:true,created_by:currentProfile.id};
   const {error}=await db.from("homepage_slides").insert(slide);
-  btn.disabled=false;btn.textContent="Add homepage slide";
-  if(error){feedback.textContent="Could not save slide: "+error.message;return}
-  feedback.textContent="Slide saved and published.";form.reset();form.elements.cta_label.value="Explore";form.elements.cta_url.value="#/login/student";form.elements.display_order.value="0";
+  if(error){await db.storage.from("homepage-slides").remove([path]);btn.disabled=false;btn.textContent="Upload and publish slide";feedback.textContent="Could not save: "+error.message;return}
+  btn.disabled=false;btn.textContent="Upload and publish slide";feedback.textContent="Slide uploaded and published.";
+  form.reset();form.elements.cta_label.value="Explore";form.elements.cta_url.value="#/login/student";form.elements.display_order.value="0";
   await refresh();await loadHomepageSlides();
  });
  refresh();return card;

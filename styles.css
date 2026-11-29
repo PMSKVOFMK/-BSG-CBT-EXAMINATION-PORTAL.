@@ -367,3 +367,16 @@ body{background:#f6f4f9}
 .portal-news-strip b{color:#51266f;white-space:nowrap}.portal-news-strip span{flex:1}.portal-news-strip a{color:#62358a;font-weight:800;text-decoration:none;white-space:nowrap}
 .slide-manager .form-grid{margin:16px 0}.homepage-slide-list{display:grid;gap:10px}.homepage-slide-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}.homepage-slide-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px;max-width:560px;overflow-wrap:anywhere}
 @media(max-width:760px){.welcome-banner{padding-bottom:72px}.hero-slide-controls{left:16px;bottom:18px}.portal-news-strip{align-items:flex-start;flex-wrap:wrap}.portal-news-strip span{flex-basis:100%}.homepage-slide-row{align-items:flex-start;flex-direction:column;width:100%}}
+
+/* Bharat Scouts and Guides India blue masthead */
+.portal-header{background:#20569d;color:#fff;border-bottom:4px solid #e7a927;min-height:112px;padding:14px clamp(16px,3vw,42px);box-shadow:0 5px 18px #153d7020}
+.portal-header .brand{gap:18px;color:#fff;align-items:center}
+.portal-header .brand b{font-size:clamp(20px,3vw,36px);letter-spacing:.035em;font-weight:900;line-height:1.12;color:#fff}
+.portal-header .brand small{display:block;color:#fff;font-size:clamp(13px,1.8vw,19px);font-weight:650;letter-spacing:.02em;margin-top:7px}
+.portal-header .bsg-india-crest{display:grid;place-items:center;flex:0 0 82px;width:82px;height:82px;background:#fff;color:#14610a;border:3px solid #e8aa25;border-radius:4px;font-size:64px;line-height:1;text-shadow:1px 1px #e8aa25}
+.portal-header .secure-label{color:#fff}
+.portal-header .secure-label i{background:#f4cf65}
+.portal-header .language-switch{color:#fff}
+.portal-header .language-switch select{background:#fff;color:#26364c}
+.portal-header .staff-link{background:#fff;color:#20569d;border:1px solid #fff}
+@media(max-width:760px){.portal-header{align-items:flex-start;gap:12px;flex-wrap:wrap}.portal-header .brand{gap:10px}.portal-header .bsg-india-crest{flex-basis:56px;width:56px;height:56px;font-size:43px}.portal-header .brand b{font-size:18px}.portal-header .brand small{font-size:13px}.portal-header .header-right{width:100%;justify-content:space-between;flex-wrap:wrap}}

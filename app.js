@@ -142,9 +142,7 @@ async function renderNotificationCentre(root){
    .order("created_at",{ascending:false}).limit(1000);
  if(error){root.insertAdjacentHTML("beforeend",'<section class="data-card"><h3>Notifications</h3><p class="error">'+esc(error.message)+'</p></section>');return}
  const rows=notes||[];
- const senderIds=[...new Set(rows.map(n=>n.sender_id))];
- const {data:senders}=senderIds.length?await db.from("profiles").select("id,full_name,role").in("id",senderIds):{data:[]};
- const senderMap=Object.fromEntries((senders||[]).map(p=>[p.id,p]));
+
  const unread=rows.filter(n=>!n.read_at).length;
  const section=document.createElement("section");section.className="data-card notification-centre";section.id="notification-centre";
  section.innerHTML=`
@@ -178,14 +176,14 @@ async function renderNotificationCentre(root){
    if(view==="inbox"&&archived)return false;
    if(view==="unread"&&(archived||n.read_at))return false;
    if(day&&new Date(n.created_at).toLocaleDateString("en-CA")!==day)return false;
-   const sender=senderMap[n.sender_id]||{};
-   const hay=[n.title,n.message,sender.full_name,sender.role].join(" ").toLowerCase();
+   const senderName=n.sender_name||"Portal staff";
+   const hay=[n.title,n.message,senderName].join(" ").toLowerCase();
    return !q||hay.includes(q);
   });
   list.innerHTML=filtered.map(n=>{
-   const sender=senderMap[n.sender_id]||{},archived=Date.now()-new Date(n.created_at).getTime()>=10*86400000;
+   const archived=Date.now()-new Date(n.created_at).getTime()>=10*86400000;
    const stamp=new Date(n.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
-   return '<article class="notification-item '+(!n.read_at&&isStudent?'notification-unread':'')+'"><div class="notification-item-top"><b>'+esc(n.title)+'</b><span class="notification-status">'+(archived?"Archived":!n.read_at&&isStudent?"Unread":"Read")+'</span></div><p>'+esc(n.message).replace(/\n/g,"<br>")+'</p><div class="notification-meta"><span>From: '+esc(sender.full_name||sender.role||"Portal staff")+'</span><time>'+esc(stamp)+'</time></div>'+(isStudent&&!n.read_at?'<button type="button" class="secondary notification-read" data-id="'+esc(n.id)+'">Mark as read</button>':'')+'</article>';
+   return '<article class="notification-item '+(!n.read_at&&isStudent?'notification-unread':'')+'"><div class="notification-item-top"><b>'+esc(n.title)+'</b><span class="notification-status">'+(archived?"Archived":!n.read_at&&isStudent?"Unread":"Read")+'</span></div><p>'+esc(n.message).replace(/\n/g,"<br>")+'</p><div class="notification-meta"><span>From: '+esc(n.sender_name||"Portal staff")+'</span><time>'+esc(stamp)+'</time></div>'+(isStudent&&!n.read_at?'<button type="button" class="secondary notification-read" data-id="'+esc(n.id)+'">Mark as read</button>':'')+'</article>';
   }).join("")||'<p class="muted notification-empty">No notifications found for this view or search.</p>';
   list.querySelectorAll(".notification-read").forEach(btn=>btn.addEventListener("click",async()=>{
    const {error:updateError}=await db.from("student_notifications").update({read_at:new Date().toISOString()}).eq("id",btn.dataset.id);
@@ -209,7 +207,7 @@ async function renderNotificationCentre(root){
   const {data:recipients,error:recipientError}=await query.limit(1000);
   if(recipientError)return toast("Could not load student recipients: "+recipientError.message);
   if(!recipients?.length)return toast("No students match this notification audience.");
-  const payload=recipients.map(p=>({recipient_id:p.id,sender_id:currentProfile.id,sender_role:currentRole,title,message}));
+  const payload=recipients.map(p=>({recipient_id:p.id,sender_id:currentProfile.id,sender_role:currentRole,sender_name:currentProfile.full_name||"Portal staff",title,message}));
   const {error:sendError}=await db.from("student_notifications").insert(payload);
   if(sendError)return toast("Notification could not be sent: "+sendError.message);
   toast("Notification sent to "+payload.length+" student(s).");

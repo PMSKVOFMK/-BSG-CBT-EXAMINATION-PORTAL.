@@ -662,7 +662,7 @@ function buildHomepageSlideManager(){
 function routePortal(){
  const route=location.hash.toLowerCase().replace(/\/$/,"");
  $("staff-hub").classList.add("hidden");
- if(route==="#/staff"){document.body.dataset.portalRole="staff";showStaffPortal()}
+ if(route==="#/staff"||route==="#/staff/patrol-management"){document.body.dataset.portalRole="patrol_management";showStaffPortal()}
  else if(route==="#/staff/examiner"||route==="#/login/examiner"){document.body.dataset.portalRole="examiner";showLogin("examiner")}
  else if(route==="#/staff/super-admin"||route==="#/login/super-admin"||route==="#/login/admin"){document.body.dataset.portalRole="admin";showLogin("admin")}
  else if(route==="#/staff/unit-leader"||route==="#/login/unit-leader"){document.body.dataset.portalRole="unit_leader";showLogin("unit_leader")}

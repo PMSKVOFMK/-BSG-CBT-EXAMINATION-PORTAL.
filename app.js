@@ -47,12 +47,15 @@ async function adminDashboard(root){
  <div class="section-title"><h2>Existing Examiner Profiles</h2></div>
  <div class="table-wrap"><table class="examiner-table"><thead><tr><th>Examiner</th><th>Examiner Login ID</th><th>Email</th><th>Section</th></tr></thead><tbody>${(examinerProfiles||[]).map(p=>'<tr><td>'+esc(p.full_name)+'</td><td><span class="examiner-code">'+esc(p.examiner_code||"—")+'</span></td><td>'+esc(p.email)+'</td><td>'+esc((p.section||"").toUpperCase())+'</td></tr>').join("")||'<tr><td colspan="4">No examiner profiles created yet.</td></tr>'}</tbody></table></div>
  </section>
- <section class="data-card admin-exam-control"><div class="card-kicker">EXAMINATION CONTROL · SUPER ADMIN</div><h3>Create examination</h3><p class="muted tiny">Standard format: 50 MCQs × 2 marks = 100 marks · 50 minutes.</p>
+ <section class="data-card admin-exam-control"><div class="card-kicker">EXAMINATION CONTROL · SUPER ADMIN</div><h3>Create examination</h3><p class="muted tiny">Flexible paper setup: choose the level, examination name, total marks and duration. Add any number of questions; question marks must total the configured maximum.</p>
  <form id="create-exam" class="form-grid">
- <label>Examination / progression<select name="level" required><option value="">Select examination</option><option>Pravesh</option><option>Pratham Sopan</option><option>Dwitiya Sopan</option></select></label>
+ <label>Examination / progression<select name="level" required><option value="">Select examination</option><option>Pravesh</option><option>Pratham Sopan</option><option>Pravesh + Pratham Sopan</option><option>Dwitiya Sopan</option></select></label>
+ <label>Examination name<input name="exam_name" required maxlength="140" placeholder="e.g. Pravesh &amp; Pratham Sopan Combined — Set B"></label>
+ <label>Total marks<input name="total_marks" type="number" min="1" max="1000" step="1" value="100" required></label>
+ <label>Duration (minutes)<input name="duration_minutes" type="number" min="1" max="600" step="1" value="180" required></label>
  <label>Start date &amp; time<input name="starts_at" type="datetime-local"></label><label>End date &amp; time<input name="ends_at" type="datetime-local"></label>
- <label class="wide">Student instructions<textarea name="instructions" rows="2" placeholder="Read all questions carefully. Each question carries 2 marks."></textarea></label>
- <div class="wide"><button class="primary" type="submit">Create 100-mark examination</button></div></form></section>
+ <label class="wide">Student instructions<textarea name="instructions" rows="2" placeholder="Read all questions carefully. Answer every compulsory question."></textarea></label>
+ <div class="wide"><button class="primary" type="submit">Create examination draft</button></div></form></section>
  <section class="data-card admin-exam-list"><div class="section-title"><h2>Examination papers &amp; results</h2></div>
  ${(exams||[]).map(x=>'<div class="exam-card"><div class="exam-top"><div><h3>'+esc(x.title)+'</h3><p>'+esc(x.level)+' · '+x.total_marks+' marks · '+x.duration_minutes+' minutes</p></div><span class="status">'+esc(x.status)+'</span></div><div class="action-row"><button class="secondary" onclick="addQuestion(\''+x.id+'\')">Add MCQ &amp; answer key</button><button class="secondary" onclick="setExamStatus(\''+x.id+'\',\'published\')">Open exam</button><button class="secondary" onclick="setExamStatus(\''+x.id+'\',\'closed\')">Close exam</button><button class="secondary" onclick="exportResults(\''+x.id+'\',\'csv\')">Export CSV</button><button class="secondary" onclick="exportResults(\''+x.id+'\',\'xlsx\')">Export Excel</button><button class="secondary" onclick="exportResults(\''+x.id+'\',\'pdf\')">Print / PDF</button></div></div>').join("")||'<p class="muted">No examinations created yet.</p>'}
  </section><div class="notice">Super Admin manages examiner profiles and examination papers. Examiners use the same portal workspace to register students, create student IDs and manage assigned examinations.</div>`;
@@ -307,7 +310,7 @@ async function createExam(e){
   const starts_at=toIso(fd.get("starts_at"));
   const ends_at=toIso(fd.get("ends_at"));
   if(!title){toast("Enter an examination name.");return}
-  if(!["Pravesh","Pratham Sopan","Dwitiya Sopan"].includes(level)){toast("Select a valid examination level.");return}
+  if(!["Pravesh","Pratham Sopan","Pravesh + Pratham Sopan","Dwitiya Sopan"].includes(level)){toast("Select a valid examination level.");return}
   if(!Number.isInteger(total_marks)||total_marks<=0){toast("Enter a valid whole-number maximum mark.");return}
   if(!Number.isInteger(duration_minutes)||duration_minutes<=0){toast("Enter a valid examination duration in minutes.");return}
   if(starts_at&&ends_at&&new Date(ends_at)<=new Date(starts_at)){toast("End date/time must be after the start date/time.");return}

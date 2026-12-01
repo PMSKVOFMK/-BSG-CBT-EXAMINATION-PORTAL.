@@ -51,6 +51,7 @@ async function adminDashboard(root){
  <label>Assigned section<select name="section" required><option value="">Choose section</option><option value="scout">Scout</option><option value="guide">Guide</option></select></label>
  <div class="wide"><button class="primary" type="submit">Create Examiner Profile &amp; Login</button></div>
  </form><div id="examiner-created" class="created-credentials hidden" role="status"></div>
+ <div class="section-title"><h2>Notification sender accounts</h2></div><p class="muted tiny">Create Unit Leader, Patrol Leader and Assistant Patrol Leader logins. These accounts can send notifications to students in their assigned Scout or Guide section.</p><form id="notification-staff-form" class="form-grid"><label>Staff role<select name="role" required><option value="unit_leader">Unit Leader</option><option value="patrol_leader">Patrol Leader</option><option value="assistant_patrol_leader">Assistant Patrol Leader</option></select></label><label>Full name<input name="full_name" required placeholder="Enter staff member name"></label><label>Email address<input name="email" type="email" required placeholder="staff@example.com"></label><label>Temporary password<input name="password" type="password" minlength="8" required placeholder="At least 8 characters"></label><label>Assigned section<select name="section" required><option value="">Choose section</option><option value="scout">Scout</option><option value="guide">Guide</option></select></label><div class="wide"><button class="primary" type="submit">Create notification sender login</button></div></form><div id="notification-staff-created" class="created-credentials hidden" role="status"></div>
  <div class="section-title"><h2>Existing Examiner Profiles</h2></div>
  <div class="table-wrap"><table class="examiner-table"><thead><tr><th>Examiner</th><th>Examiner Login ID</th><th>Email</th><th>Section</th></tr></thead><tbody>${(examinerProfiles||[]).map(p=>'<tr><td>'+esc(p.full_name)+'</td><td><span class="examiner-code">'+esc(p.examiner_code||"—")+'</span></td><td>'+esc(p.email)+'</td><td>'+esc((p.section||"").toUpperCase())+'</td></tr>').join("")||'<tr><td colspan="4">No examiner profiles created yet.</td></tr>'}</tbody></table></div>
  </section>
@@ -67,9 +68,23 @@ async function adminDashboard(root){
  ${(exams||[]).map(x=>'<div class="exam-card"><div class="exam-top"><div><h3>'+esc(x.title)+'</h3><p>'+esc(x.level)+' · '+x.total_marks+' marks · '+x.duration_minutes+' minutes</p></div><span class="status">'+esc(x.status)+'</span></div><div class="action-row"><button class="secondary" onclick="addQuestion(\''+x.id+'\')">Add MCQ &amp; answer key</button><button class="secondary" onclick="setExamStatus(\''+x.id+'\',\'published\')">Open exam</button><button class="secondary" onclick="setExamStatus(\''+x.id+'\',\'closed\')">Close exam</button><button class="secondary" onclick="exportResults(\''+x.id+'\',\'csv\')">Export CSV</button><button class="secondary" onclick="exportResults(\''+x.id+'\',\'xlsx\')">Export Excel</button><button class="secondary" onclick="exportResults(\''+x.id+'\',\'pdf\')">Print / PDF</button></div></div>').join("")||'<p class="muted">No examinations created yet.</p>'}
  </section><div class="notice">Super Admin manages examiner profiles and examination papers. Examiners use the same portal workspace to register students, create student IDs and manage assigned examinations.</div>`;
  $("users-form").addEventListener("submit",createUsers);
+ $("notification-staff-form").addEventListener("submit",createNotificationStaffUsers);
  $("create-exam").addEventListener("submit",createExam);
  buildAdminWorkspace(root,studentProfiles||[]);
 }
+async function createNotificationStaffUsers(e){
+ e.preventDefault();const form=e.currentTarget,fd=new FormData(form);
+ const user={role:String(fd.get("role")||""),full_name:String(fd.get("full_name")||"").trim(),email:String(fd.get("email")||"").trim(),password:String(fd.get("password")||""),section:String(fd.get("section")||"").trim()};
+ const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Creating staff login…";
+ const {data,error}=await db.functions.invoke("admin-create-users",{body:{users:[user]}});
+ button.disabled=false;button.textContent="Create notification sender login";
+ if(error)return toast(error.message);
+ const result=data?.results?.[0];if(!result?.success)return toast(result?.error||data?.error||"Staff account could not be created.");
+ const panel=$("notification-staff-created");panel.classList.remove("hidden");
+ panel.innerHTML='<div class="created-head">✓ Notification sender account created</div><div class="credential-row"><span>Role</span><b>'+esc(user.role.replaceAll("_"," "))+'</b></div><div class="credential-row"><span>Name</span><b>'+esc(user.full_name)+'</b></div><div class="credential-row"><span>Login email</span><b>'+esc(user.email)+'</b></div><div class="credential-row"><span>Section</span><b>'+esc(user.section.toUpperCase())+'</b></div><p class="tiny muted">Share the login credentials securely with this authorised staff member.</p>';
+ form.reset();toast("Notification sender login created.");await renderDashboard();
+}
+
 async function createUsers(e){
  e.preventDefault();
  if(currentRole!=="admin")return toast("Only Super Admin can create examiner profiles.");
@@ -188,6 +203,7 @@ async function renderNotificationCentre(root){
   e.preventDefault();
   const fd=new FormData(compose),title=String(fd.get("title")||"").trim(),message=String(fd.get("message")||"").trim(),audience=String(fd.get("audience")||"all");
   let query=db.from("profiles").select("id").eq("role","student");
+  if(currentProfile.section&&["unit_leader","patrol_leader","assistant_patrol_leader"].includes(currentRole))query=query.eq("section",currentProfile.section);
   if(audience==="scout"||audience==="guide")query=query.eq("section",audience);
   else if(audience.startsWith("level:"))query=query.eq("candidate_level",audience.slice(6));
   const {data:recipients,error:recipientError}=await query.limit(1000);

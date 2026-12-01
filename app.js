@@ -16,15 +16,22 @@ async function loadDashboard(){
  const {data:profile,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
  if(error||!profile){$("auth-error").textContent="Your portal profile is missing or could not be loaded. Contact the administrator."+(error?.message?" ("+error.message+")":"");await db.auth.signOut();return}
  if(currentRole&&profile.role!==currentRole){$("auth-error").textContent="This account does not have the selected role. Please use the correct login page.";await db.auth.signOut();return}
- if(!["admin","examiner","student"].includes(profile.role)){$("auth-error").textContent="This account has no recognised portal role. Contact the administrator.";await db.auth.signOut();return}
+ if(!["admin","examiner","student","unit_leader","patrol_leader","assistant_patrol_leader"].includes(profile.role)){$("auth-error").textContent="This account has no recognised portal role. Contact the administrator.";await db.auth.signOut();return}
  currentProfile=profile;currentRole=profile.role;
  $("staff-hub").classList.add("hidden");$("auth").classList.add("hidden");$("welcome").classList.add("hidden");$("dashboard").classList.remove("hidden");
- $("dash-title").textContent=profile.role==="admin"?"Super Admin Dashboard":profile.role==="examiner"?"Examiner Dashboard":"Student Dashboard";
+ $("dash-title").textContent=profile.role==="admin"?"Super Admin Dashboard":profile.role==="examiner"?"Examiner Dashboard":profile.role==="student"?"Student Dashboard":profile.role==="unit_leader"?"Unit Leader Dashboard":profile.role==="patrol_leader"?"Patrol Leader Dashboard":"Assistant Patrol Leader Dashboard";
  const institution=$("dashboard-institution");if(institution)institution.textContent="PM SHRI Kendriya Vidyalaya, Ordnance Factory, Medak, Eddumailaram · School Code: 1525";
  $("user-email").textContent=(profile.full_name||"Portal user")+(profile.section?" · "+profile.section.toUpperCase()+" SECTION":"")+(profile.role==="student"&&profile.candidate_id?" · Student ID: "+profile.candidate_id:" · "+(profile.email||user.email||""))+(profile.role==="examiner"&&profile.examiner_code?" · Examiner ID: "+profile.examiner_code:"");
  try{await renderDashboard()}catch(err){$("dash-content").innerHTML='<div class="data-card"><h3>Dashboard could not be loaded</h3><p class="error">'+esc(err?.message||"Please refresh and try again.")+'</p><button class="secondary" type="button" onclick="renderDashboard()">Retry dashboard</button></div>'}
 }
-async function renderDashboard(){const root=$("dash-content");root.innerHTML='<p class="muted">Loading workspace…</p>';if(currentRole==="admin")return adminDashboard(root);if(currentRole==="examiner")return examinerDashboard(root);return studentDashboard(root)}
+async function renderDashboard(){
+ const root=$("dash-content");root.innerHTML='<p class="muted">Loading workspace…</p>';
+ if(currentRole==="admin")await adminDashboard(root);
+ else if(currentRole==="examiner")await examinerDashboard(root);
+ else if(currentRole==="student")await studentDashboard(root);
+ else root.innerHTML='<section class="data-card"><span class="eyebrow">UNIT COMMUNICATIONS</span><h2>Leader workspace</h2><p class="muted">Use the notification centre below to send official updates to your students.</p></section>';
+ await renderNotificationCentre(root);
+}
 async function adminDashboard(root){
  const [{data:exams,error:examError},{count:examiners},{count:students},{count:submissions},{data:examinerProfiles,error:profileError},{data:studentProfiles,error:studentError}]=await Promise.all([
   db.from("exams").select("*").order("created_at",{ascending:false}),
@@ -109,6 +116,91 @@ function buildAdminWorkspace(root,studentProfiles=[]){
  add("reports","Results & Exports",[examList.cloneNode(true)]);
  shell.appendChild(sidebar);shell.appendChild(pages);root.replaceChildren(shell);const search=studentRegister.querySelector("#admin-student-search");search.addEventListener("input",()=>renderStudentRows(search.value));const first=nav.querySelector("button");if(first)first.click();
 }
+
+/* Student Notification Centre — live inbox, ten-day auto-archive and searchable history. */
+async function renderNotificationCentre(root){
+ const senderRoles=["admin","examiner","unit_leader","patrol_leader","assistant_patrol_leader"];
+ const canSend=senderRoles.includes(currentRole);
+ const isStudent=currentRole==="student";
+ const {data:notes,error}=await db.from("student_notifications").select("*")
+   .eq(isStudent?"recipient_id":"sender_id",currentProfile.id)
+   .order("created_at",{ascending:false}).limit(1000);
+ if(error){root.insertAdjacentHTML("beforeend",'<section class="data-card"><h3>Notifications</h3><p class="error">'+esc(error.message)+'</p></section>');return}
+ const rows=notes||[];
+ const senderIds=[...new Set(rows.map(n=>n.sender_id))];
+ const {data:senders}=senderIds.length?await db.from("profiles").select("id,full_name,role").in("id",senderIds):{data:[]};
+ const senderMap=Object.fromEntries((senders||[]).map(p=>[p.id,p]));
+ const unread=rows.filter(n=>!n.read_at).length;
+ const section=document.createElement("section");section.className="data-card notification-centre";section.id="notification-centre";
+ section.innerHTML=`
+ <div class="notification-heading"><div><span class="eyebrow">BSG COMMUNICATIONS</span><h2><span aria-hidden="true">🔔</span> Notification Centre</h2><p class="muted tiny">${isStudent?"Messages from your authorised school and Scouting leaders.":"Send announcements directly to student dashboards."}</p></div><span class="notification-count">${isStudent?unread+" unread":rows.length+" sent"}</span></div>
+ ${canSend?`<form id="notification-compose" class="notification-compose">
+  <label>Notification title<input name="title" maxlength="140" required placeholder="e.g. Important examination announcement"></label>
+  <label>Message<textarea name="message" rows="3" maxlength="5000" required placeholder="Write the message for students…"></textarea></label>
+  <label>Send to<select name="audience" required>
+   <option value="all">All students</option><option value="scout">Scout section</option><option value="guide">Guide section</option>
+   <option value="level:Pravesh">Pravesh students</option><option value="level:Pratham Sopan">Pratham Sopan students</option><option value="level:Dwitiya Sopan">Dwitiya Sopan students</option>
+   <option value="level:Pravesh + Pratham Sopan">Combined Pravesh + Pratham students</option>
+  </select></label>
+  <button class="primary" type="submit">Send notification to students</button>
+  <p class="muted tiny">Notifications move automatically to Archive after 10 days. Archived messages remain available in search.</p>
+ </form>`:''}
+ <div class="notification-tools">
+  <input id="notification-search" type="search" placeholder="Search message, sender or title…" aria-label="Search notifications">
+  <input id="notification-date" type="date" aria-label="Find notifications by date">
+  <div class="notification-tabs"><button type="button" class="active" data-view="inbox">${isStudent?"Inbox":"Sent"}</button>${isStudent?'<button type="button" data-view="unread">Unread</button>':''}<button type="button" data-view="archive">Archive</button></div>
+ </div>
+ <div id="notification-list" class="notification-list" aria-live="polite"></div>`;
+ root.appendChild(section);
+
+ let view="inbox";
+ const search=section.querySelector("#notification-search"),date=section.querySelector("#notification-date"),list=section.querySelector("#notification-list");
+ function renderList(){
+  const q=search.value.trim().toLowerCase(),day=date.value;
+  const filtered=rows.filter(n=>{
+   const archived=Date.now()-new Date(n.created_at).getTime()>=10*86400000;
+   if(view==="archive"&&!archived)return false;
+   if(view==="inbox"&&archived)return false;
+   if(view==="unread"&&(archived||n.read_at))return false;
+   if(day&&new Date(n.created_at).toLocaleDateString("en-CA")!==day)return false;
+   const sender=senderMap[n.sender_id]||{};
+   const hay=[n.title,n.message,sender.full_name,sender.role].join(" ").toLowerCase();
+   return !q||hay.includes(q);
+  });
+  list.innerHTML=filtered.map(n=>{
+   const sender=senderMap[n.sender_id]||{},archived=Date.now()-new Date(n.created_at).getTime()>=10*86400000;
+   const stamp=new Date(n.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+   return '<article class="notification-item '+(!n.read_at&&isStudent?'notification-unread':'')+'"><div class="notification-item-top"><b>'+esc(n.title)+'</b><span class="notification-status">'+(archived?"Archived":!n.read_at&&isStudent?"Unread":"Read")+'</span></div><p>'+esc(n.message).replace(/\n/g,"<br>")+'</p><div class="notification-meta"><span>From: '+esc(sender.full_name||sender.role||"Portal staff")+'</span><time>'+esc(stamp)+'</time></div>'+(isStudent&&!n.read_at?'<button type="button" class="secondary notification-read" data-id="'+esc(n.id)+'">Mark as read</button>':'')+'</article>';
+  }).join("")||'<p class="muted notification-empty">No notifications found for this view or search.</p>';
+  list.querySelectorAll(".notification-read").forEach(btn=>btn.addEventListener("click",async()=>{
+   const {error:updateError}=await db.from("student_notifications").update({read_at:new Date().toISOString()}).eq("id",btn.dataset.id);
+   if(updateError)return toast(updateError.message);
+   await renderDashboard();
+  }));
+ }
+ section.querySelectorAll("[data-view]").forEach(btn=>btn.addEventListener("click",()=>{
+  view=btn.dataset.view;section.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===btn));renderList();
+ }));
+ search.addEventListener("input",renderList);date.addEventListener("change",renderList);renderList();
+
+ const compose=section.querySelector("#notification-compose");
+ if(compose)compose.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const fd=new FormData(compose),title=String(fd.get("title")||"").trim(),message=String(fd.get("message")||"").trim(),audience=String(fd.get("audience")||"all");
+  let query=db.from("profiles").select("id").eq("role","student");
+  if(audience==="scout"||audience==="guide")query=query.eq("section",audience);
+  else if(audience.startsWith("level:"))query=query.eq("candidate_level",audience.slice(6));
+  const {data:recipients,error:recipientError}=await query.limit(1000);
+  if(recipientError)return toast("Could not load student recipients: "+recipientError.message);
+  if(!recipients?.length)return toast("No students match this notification audience.");
+  const payload=recipients.map(p=>({recipient_id:p.id,sender_id:currentProfile.id,sender_role:currentRole,title,message}));
+  const {error:sendError}=await db.from("student_notifications").insert(payload);
+  if(sendError)return toast("Notification could not be sent: "+sendError.message);
+  toast("Notification sent to "+payload.length+" student(s).");
+  await renderDashboard();
+ });
+}
+
 function resultCategory(marks,totalMarks=100){const pct=Number(totalMarks)>0?(Number(marks)||0)/Number(totalMarks)*100:0;return pct>=90?'First Class':pct>=70?'Second Class':pct>=50?'Third Class':'Fail'}
 async function studentDashboard(root){
  const {data:as,error}=await db.from('exam_assignments').select('id,exam_id,exams(*)').eq('student_id',currentProfile.id);
@@ -555,6 +647,9 @@ function routePortal(){
  if(route==="#/staff"){document.body.dataset.portalRole="staff";showStaffPortal()}
  else if(route==="#/staff/examiner"||route==="#/login/examiner"){document.body.dataset.portalRole="examiner";showLogin("examiner")}
  else if(route==="#/staff/super-admin"||route==="#/login/super-admin"||route==="#/login/admin"){document.body.dataset.portalRole="admin";showLogin("admin")}
+ else if(route==="#/staff/unit-leader"||route==="#/login/unit-leader"){document.body.dataset.portalRole="unit_leader";showLogin("unit_leader")}
+ else if(route==="#/staff/patrol-leader"||route==="#/login/patrol-leader"){document.body.dataset.portalRole="patrol_leader";showLogin("patrol_leader")}
+ else if(route==="#/staff/assistant-patrol-leader"||route==="#/login/assistant-patrol-leader"){document.body.dataset.portalRole="assistant_patrol_leader";showLogin("assistant_patrol_leader")}
  else if(route==="#/student"||route==="#/login/student"){document.body.dataset.portalRole="student";showLogin("student")}
  else{document.body.dataset.portalRole="home";$("auth").classList.add("hidden");if(!$("dashboard").classList.contains("hidden"))return;$("welcome").classList.remove("hidden")}
 }
@@ -574,11 +669,11 @@ if(db){
 function showLogin(role){
  $("staff-hub").classList.add("hidden");
  currentRole=role;$("welcome").classList.add("hidden");$("dashboard").classList.add("hidden");$("auth").classList.remove("hidden");
- $("auth-title").textContent=role==="admin"?"Super Admin Login":role==="examiner"?"Examiner Login":"Student Login";
- $("auth-sub").textContent=role==="admin"?"Authorised portal administration access.":role==="examiner"?"Enter the unique Examiner ID issued by the Super Admin.":"Sign in to access your assigned examination workspace.";
+ $("auth-title").textContent=role==="admin"?"Super Admin Login":role==="examiner"?"Examiner Login":role==="student"?"Student Login":role.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase())+" Login";
+ $("auth-sub").textContent=role==="admin"?"Authorised portal administration access.":role==="examiner"?"Enter the unique Examiner ID issued by the Super Admin.":role==="student"?"Sign in to access your assigned examination workspace.":"Sign in with your authorised staff email and password to send student notifications.";
  $("identity-caption").textContent=role==="examiner"?"Examiner ID":role==="student"?"Seven-digit Student ID":"Registered email address";
- $("email").type=role==="admin"?"email":"text";$("email").placeholder=role==="examiner"?"BSG-EXM-XXXXXXXX":role==="student"?"e.g. 1234567":"name@example.com";
- $("auth-help").textContent=role==="examiner"?"Use the Examiner ID and password issued by the Super Admin.":role==="student"?"Enter your seven-digit Student ID. Your BSG UID number is your password.":"Use the existing Super Admin account credentials.";
+ $("email").type=role==="examiner"||role==="student"?"text":"email";$("email").placeholder=role==="examiner"?"BSG-EXM-XXXXXXXX":role==="student"?"e.g. 1234567":"name@example.com";
+ $("auth-help").textContent=role==="examiner"?"Use the Examiner ID and password issued by the Super Admin.":role==="student"?"Enter your seven-digit Student ID. Your BSG UID number is your password.":role==="admin"?"Use the existing Super Admin account credentials.":"Use the staff email and password assigned to your role.";
  $("auth-error").textContent="";
 }
 $("login-form").addEventListener("submit",async e=>{

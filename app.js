@@ -2,13 +2,13 @@
 const cfg=window.BSG_CBT_CONFIG||{};
 const ready=!!(cfg.url&&cfg.anonKey&&window.supabase);
 const db=ready?window.supabase.createClient(cfg.url,cfg.anonKey):null;
-let currentRole=null,currentProfile=null,activeExam=null,examTimer=null,saveTimer=null;
+let currentRole=null,currentProfile=null,activeExam=null,examTimer=null,saveTimer=null,notificationChannel=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3500)}
 function showLogin(role){currentRole=role;$("welcome").classList.add("hidden");$("dashboard").classList.add("hidden");$("auth").classList.remove("hidden");$("auth-title").textContent=role==="admin"?"Administrator Login":role[0].toUpperCase()+role.slice(1)+" Login";$("auth-error").textContent=""}
 function goHome(){$("auth").classList.add("hidden");$("dashboard").classList.add("hidden");$("welcome").classList.remove("hidden")}
-$("logout").addEventListener("click",async()=>{if(db)await db.auth.signOut();currentProfile=null;activeExam=null;clearInterval(examTimer);goHome()});
+$("logout").addEventListener("click",async()=>{if(db)await db.auth.signOut();if(db&&notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null}currentProfile=null;activeExam=null;clearInterval(examTimer);goHome()});
 async function loadDashboard(){
  if(!db){$("auth-error").textContent="Database configuration is missing. Reload after setup.";return}
  const {data:{user},error:userError}=await db.auth.getUser();
@@ -165,6 +165,10 @@ async function renderNotificationCentre(root){
  </div>
  <div id="notification-list" class="notification-list" aria-live="polite"></div>`;
  root.appendChild(section);
+ if(isStudent){
+  if(notificationChannel)db.removeChannel(notificationChannel);
+  notificationChannel=db.channel("student-notifications-"+currentProfile.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"student_notifications",filter:"recipient_id=eq."+currentProfile.id},()=>{toast("You have a new notification.");renderDashboard()}).subscribe();
+ }
 
  let view="inbox";
  const search=section.querySelector("#notification-search"),date=section.querySelector("#notification-date"),list=section.querySelector("#notification-list");
@@ -182,8 +186,8 @@ async function renderNotificationCentre(root){
   });
   list.innerHTML=filtered.map(n=>{
    const archived=Date.now()-new Date(n.created_at).getTime()>=10*86400000;
-   const stamp=new Date(n.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
-   return '<article class="notification-item '+(!n.read_at&&isStudent?'notification-unread':'')+'"><div class="notification-item-top"><b>'+esc(n.title)+'</b><span class="notification-status">'+(archived?"Archived":!n.read_at&&isStudent?"Unread":"Read")+'</span></div><p>'+esc(n.message).replace(/\n/g,"<br>")+'</p><div class="notification-meta"><span>From: '+esc(n.sender_name||"Portal staff")+'</span><time>'+esc(stamp)+'</time></div>'+(isStudent&&!n.read_at?'<button type="button" class="secondary notification-read" data-id="'+esc(n.id)+'">Mark as read</button>':'')+'</article>';
+   const stamp=new Date(n.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}),archiveDate=new Date(new Date(n.created_at).getTime()+10*86400000).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+   return '<article class="notification-item '+(!n.read_at&&isStudent?'notification-unread':'')+'"><div class="notification-item-top"><b>'+esc(n.title)+'</b><span class="notification-status">'+(archived?"Archived":!n.read_at&&isStudent?"Unread":"Read")+'</span></div><p>'+esc(n.message).replace(/\n/g,"<br>")+'</p><div class="notification-meta"><span>From: '+esc(n.sender_name||"Portal staff")+'</span><time>Received: '+esc(stamp)+' · Archive date: '+esc(archiveDate)+'</time></div>'+(isStudent&&!n.read_at?'<button type="button" class="secondary notification-read" data-id="'+esc(n.id)+'">Mark as read</button>':'')+'</article>';
   }).join("")||'<p class="muted notification-empty">No notifications found for this view or search.</p>';
   list.querySelectorAll(".notification-read").forEach(btn=>btn.addEventListener("click",async()=>{
    const {error:updateError}=await db.from("student_notifications").update({read_at:new Date().toISOString()}).eq("id",btn.dataset.id);

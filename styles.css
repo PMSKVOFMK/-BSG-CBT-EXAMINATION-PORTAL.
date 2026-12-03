@@ -448,3 +448,12 @@ body{background:#f6f4f9}
 .welcome-banner.has-slide .hero-slide-controls{left:auto;right:24px;bottom:24px}
 @media(max-width:760px){.welcome-banner.has-slide{min-height:290px}.welcome-banner.has-slide .welcome-copy{top:5%;width:96%;padding:14px 12px}.welcome-banner.has-slide .welcome-copy h1{font-size:clamp(22px,6vw,32px)}.welcome-banner.has-slide .welcome-copy p{font-size:12px;line-height:1.4}.candidate-slide-box{left:14px;bottom:14px;width:min(220px,calc(100% - 115px));padding:9px 11px}.candidate-slide-box b{font-size:13px}.candidate-slide-box small{font-size:9px}.candidate-slide-box em{font-size:10px}.welcome-banner.has-slide .hero-slide-controls{right:12px;bottom:14px}}
 @media(max-width:420px){.welcome-banner.has-slide{min-height:270px}.welcome-banner.has-slide .welcome-copy p{max-width:95%;font-size:11px}.candidate-slide-box{width:min(190px,calc(100% - 105px));left:10px;bottom:12px}.candidate-slide-box small{display:none}.welcome-banner.has-slide .hero-slide-controls{right:8px;bottom:10px}}
+
+/* Match the clean image-only KVS-style banner; retain candidate entry at bottom-left. */
+.welcome-banner.has-slide .welcome-copy{display:none!important}
+.welcome-banner.has-slide .welcome-visual:after{background:linear-gradient(0deg,#071b3220 0%,#071b3200 55%)}
+.welcome-banner.has-slide .hero-slide-photo{object-fit:cover;object-position:center}
+.welcome-banner.has-slide .candidate-slide-box{left:30px;bottom:26px;z-index:5}
+.welcome-banner.has-slide .hero-slide-controls{z-index:6}
+@media(max-width:760px){.welcome-banner.has-slide .candidate-slide-box{left:14px;bottom:14px}}
+@media(max-width:420px){.welcome-banner.has-slide .candidate-slide-box{left:10px;bottom:12px}}

@@ -427,3 +427,19 @@ body{background:#f6f4f9}
 .welcome-banner:has(.hero-slide-photo:not(.hidden)) .welcome-copy{z-index:2}
 .welcome-banner:has(.hero-slide-photo:not(.hidden)) .hero-slide-controls{z-index:4}
 @media(max-width:760px){.welcome-banner{min-height:390px;border-radius:0;padding:30px 22px 76px;grid-template-columns:1fr}.welcome-visual:has(.hero-slide-photo:not(.hidden)){position:absolute;inset:0}.welcome-copy{max-width:100%}}
+
+/* Full-image CBT slideshow: keep the photograph clean and show one compact candidate entry card. */
+.welcome-banner.has-slide{padding:0;min-height:365px;grid-template-columns:1fr;background:#102f57}
+.welcome-banner.has-slide .welcome-copy{display:none}
+.welcome-banner.has-slide .welcome-visual{position:absolute;inset:0;min-height:0;width:100%;height:100%;z-index:0;display:block;background:#102f57}
+.welcome-banner.has-slide .hero-slide-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;opacity:1}
+.welcome-banner.has-slide .welcome-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071b32b8 0%,#071b3224 44%,#071b3200 75%);pointer-events:none}
+.welcome-banner.has-slide .visual-orbit,.welcome-banner.has-slide .visual-caption,.welcome-banner.has-slide .visual-number{display:none}
+.candidate-slide-box{position:absolute;z-index:2;left:30px;bottom:28px;width:min(280px,calc(100% - 60px));display:grid;gap:5px;padding:13px 16px;border:1px solid #ffffff85;border-radius:12px;background:#fffefaee;color:#17375a;text-decoration:none;box-shadow:0 8px 28px #071b3255;backdrop-filter:blur(8px)}
+.candidate-slide-box span{font-size:9px;letter-spacing:1.1px;font-weight:950;color:#68409a}
+.candidate-slide-box b{font-size:16px;line-height:1.2}
+.candidate-slide-box small{font-size:10px;color:#596a7c}
+.candidate-slide-box em{font-style:normal;font-size:11px;font-weight:900;color:#63348e;margin-top:2px}
+.candidate-slide-box:hover{transform:translateY(-2px);box-shadow:0 12px 30px #071b3266}
+.welcome-banner.has-slide .hero-slide-controls{left:auto;right:24px;bottom:24px}
+@media(max-width:760px){.welcome-banner.has-slide{min-height:270px}.candidate-slide-box{left:14px;bottom:14px;width:min(245px,calc(100% - 28px));padding:10px 12px}.candidate-slide-box b{font-size:14px}.welcome-banner.has-slide .hero-slide-controls{right:12px;bottom:14px}}

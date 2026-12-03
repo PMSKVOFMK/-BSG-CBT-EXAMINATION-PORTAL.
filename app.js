@@ -610,7 +610,7 @@ function renderHomepageSlide(index){
  if(title)title.textContent=s.title||"Learn · Lead · Serve.";
  if(desc)desc.textContent=s.subtitle||"Explore learning and assessment resources.";
  if(cta){cta.textContent=(s.cta_label||"Explore")+" →";cta.onclick=()=>{const target=String(s.cta_url||"#/login/student");if(target.startsWith("#"))location.hash=target.slice(1);else if(/^https?:\/\//i.test(target))window.open(target,"_blank","noopener,noreferrer")}}
- if(img){if(s.image_url&&/^https:\/\//i.test(s.image_url)){img.src=s.image_url;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}}
+ if(img){const hasImage=!!(s.image_url&&/^https:\/\//i.test(s.image_url));if(hasImage){img.src=s.image_url;img.classList.remove("hidden");banner.classList.add("has-slide")}else{img.removeAttribute("src");img.classList.add("hidden");banner.classList.remove("has-slide")}}
  if(dots){dots.replaceChildren();slides.forEach((_,i)=>{const d=document.createElement("button");d.type="button";d.className=i===homepageSlideIndex?"active":"";d.setAttribute("aria-label","Go to slide "+(i+1));d.addEventListener("click",()=>{renderHomepageSlide(i);restartHomepageSlideTimer()});dots.appendChild(d)})}
 }
 function restartHomepageSlideTimer(){if(homepageSlideTimer)clearInterval(homepageSlideTimer);homepageSlideTimer=setInterval(()=>renderHomepageSlide(homepageSlideIndex+1),7000)}

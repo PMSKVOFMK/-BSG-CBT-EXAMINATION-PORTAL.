@@ -457,3 +457,6 @@ body{background:#f6f4f9}
 .welcome-banner.has-slide .hero-slide-controls{z-index:6}
 @media(max-width:760px){.welcome-banner.has-slide .candidate-slide-box{left:14px;bottom:14px}}
 @media(max-width:420px){.welcome-banner.has-slide .candidate-slide-box{left:10px;bottom:12px}}
+
+/* Keep uploaded CBT slideshow photos in their original, unmirrored orientation. */
+.welcome-banner.has-slide .hero-slide-photo,.welcome-banner.has-slide .welcome-visual img,.welcome-banner.has-slide .welcome-visual video{transform:none!important;-webkit-transform:none!important;scale:1!important;direction:ltr!important;image-orientation:from-image;object-fit:cover;object-position:center}

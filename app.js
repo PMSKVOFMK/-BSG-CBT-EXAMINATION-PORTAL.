@@ -634,6 +634,8 @@ async function loadHomepageSlides(){
  }catch(e){console.warn("Shared OYMS CBT slides are temporarily unavailable:",e.message)}
  homepageSlides=[...localSlides,...sharedSlides];
  if(!homepageSlides.length)homepageSlides=fallbackHomepageSlides;
+ const gallery=document.getElementById("cbtGalleryGrid");
+ if(gallery){gallery.replaceChildren();const photos=homepageSlides.filter(x=>x.image_url&&/^https:\/\//i.test(x.image_url));if(!photos.length){const note=document.createElement("p");note.className="muted tiny";note.textContent="Published slideshow photographs will appear here.";gallery.append(note);}else photos.forEach((slide,i)=>{const card=document.createElement("article");card.className="cbt-gallery-card";const photo=document.createElement("img");photo.src=slide.image_url;photo.alt=slide.title||"BSG activity photograph";photo.loading="lazy";const caption=document.createElement("b");caption.textContent=slide.title||("BSG Activity "+(i+1));card.append(photo,caption);gallery.append(card);});}
  renderHomepageSlide(0);restartHomepageSlideTimer();
 }
 function buildHomepageSlideManager(){

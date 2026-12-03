@@ -615,9 +615,25 @@ function renderHomepageSlide(index){
 }
 function restartHomepageSlideTimer(){if(homepageSlideTimer)clearInterval(homepageSlideTimer);homepageSlideTimer=setInterval(()=>renderHomepageSlide(homepageSlideIndex+1),7000)}
 async function loadHomepageSlides(){
- if(!db){renderHomepageSlide(0);restartHomepageSlideTimer();return}
- const {data,error}=await db.from("homepage_slides").select("id,title,subtitle,image_url,cta_label,cta_url,display_order").eq("is_active",true).order("display_order",{ascending:true}).order("created_at",{ascending:true});
- homepageSlides=!error&&data?.length?data:fallbackHomepageSlides;
+ let localSlides=[];
+ if(db){
+  const {data,error}=await db.from("homepage_slides").select("id,title,subtitle,image_url,cta_label,cta_url,display_order").eq("is_active",true).order("display_order",{ascending:true}).order("created_at",{ascending:true});
+  if(!error&&data?.length)localSlides=data;
+ }
+ // Read-only public feed: only published OYMS slides explicitly enabled for CBT.
+ let sharedSlides=[];
+ try{
+  const oyms=window.supabase.createClient("https://ohfbxmiwioqlxhqdaxgb.supabase.co","sb_publishable_cx2X9ZXFrFwbNwvdwevp1g_b8bNInoQ",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const {data,error}=await oyms.from("oyms_homepage_slides").select("id,title,caption,destination_url,media_path,media_type,sort_order").eq("is_published",true).eq("show_in_cbt",true).order("sort_order",{ascending:true});
+  if(error)throw error;
+  sharedSlides=(data||[]).filter(x=>String(x.media_type||"").startsWith("image/")).map(x=>({
+   id:"oyms-"+x.id,title:x.title,subtitle:x.caption,
+   image_url:oyms.storage.from("oyms-homepage-slides").getPublicUrl(x.media_path).data.publicUrl,
+   cta_label:"Explore",cta_url:x.destination_url||"#/login/student",display_order:100000+(x.sort_order||0)
+  }));
+ }catch(e){console.warn("Shared OYMS CBT slides are temporarily unavailable:",e.message)}
+ homepageSlides=[...localSlides,...sharedSlides];
+ if(!homepageSlides.length)homepageSlides=fallbackHomepageSlides;
  renderHomepageSlide(0);restartHomepageSlideTimer();
 }
 function buildHomepageSlideManager(){

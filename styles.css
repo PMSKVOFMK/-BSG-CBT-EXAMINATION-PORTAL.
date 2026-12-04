@@ -475,3 +475,26 @@ body{background:#f6f4f9}
 .cbt-about-strip span{font-size:12px;font-weight:800;letter-spacing:1px}
 @media(max-width:700px){.cbt-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cbt-gallery-card img{height:145px}.cbt-about-strip{align-items:flex-start;flex-direction:column}}
 @media(max-width:430px){.cbt-gallery-grid{grid-template-columns:1fr}.cbt-public-nav{gap:6px 14px;padding:12px}}
+
+
+/* Refined CBT masthead — clear hierarchy, accessible controls and responsive spacing */
+.portal-header{position:relative;min-height:104px;padding:13px clamp(16px,4vw,56px);gap:24px;background:linear-gradient(110deg,#174b88 0%,#205da0 58%,#17477f 100%);border-bottom:4px solid #e8b449;box-shadow:0 7px 22px #17365b20}
+.portal-header .brand{display:flex;align-items:center;gap:15px;min-width:0;color:#fff}
+.portal-header .brand-mark{display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border:2px solid #f0c66c;border-radius:15px;background:#fff;color:#20569d;font-size:20px;font-weight:950;letter-spacing:-1px;box-shadow:0 3px 10px #092b5528}
+.portal-header .brand-copy{display:grid;justify-items:start;gap:4px;min-width:0}
+.portal-header .sankalp-brand-chip{order:0;padding:3px 8px;border-radius:5px;background:#fff;color:#4b2670;font-size:9px;letter-spacing:1.1px}
+.portal-header .sankalp-brand-chip b{color:#98640a}
+.portal-header .brand-title{display:block;color:#fff!important;font-size:clamp(16px,2vw,25px)!important;line-height:1.15;letter-spacing:.045em!important;font-weight:900!important}
+.portal-header .brand-subtitle{display:block;color:#e4eefb!important;font-size:10px!important;letter-spacing:1.7px;font-weight:800;margin:2px 0 0!important}
+.portal-header .header-right{display:flex;align-items:center;justify-content:flex-end;gap:10px 13px;flex-wrap:wrap}
+.portal-header .secure-label{padding:8px 10px;border:1px solid #ffffff35;border-radius:7px;color:#fff;font-size:9px;letter-spacing:1px;white-space:nowrap}
+.portal-header .secure-label i{background:#f5d47c;box-shadow:0 0 0 4px #ffffff20}
+.portal-header .language-switch{display:flex;align-items:center;gap:7px;color:#f3f6ff;font-size:11px;font-weight:750;white-space:nowrap}
+.portal-header .language-switch select{min-height:36px;padding:0 9px;border:1px solid #ffffff65;border-radius:7px;background:#fff;color:#273b55;font:inherit}
+.portal-header .staff-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 11px;border:1px solid #ffffff55;border-radius:7px;background:#ffffff14;color:#fff!important;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}
+.portal-header .staff-link:hover{background:#fff;color:#20569d!important}
+.portal-header .header-access-link{background:#f0c66c;color:#243b59!important;border-color:#f0c66c}
+.portal-header .header-access-link:hover{background:#fff}
+@media(max-width:900px){.portal-header{align-items:flex-start}.portal-header .header-right{max-width:420px}.portal-header .secure-label{display:none}}
+@media(max-width:640px){.portal-header{min-height:0;display:grid;grid-template-columns:1fr;padding:12px 15px;gap:12px}.portal-header .brand{gap:11px}.portal-header .brand-mark{flex-basis:49px;width:49px;height:49px;border-radius:11px;font-size:16px}.portal-header .brand-title{font-size:15px!important}.portal-header .brand-subtitle{font-size:9px!important;letter-spacing:1.2px}.portal-header .header-right{width:100%;max-width:none;justify-content:flex-start;gap:8px}.portal-header .language-switch{margin-right:auto}.portal-header .staff-link{min-height:34px;padding:7px 9px;font-size:10px}}
+@media(max-width:390px){.portal-header .header-right{display:grid;grid-template-columns:1fr 1fr}.portal-header .language-switch{grid-column:1/-1}.portal-header .staff-link{width:100%}}

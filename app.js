@@ -640,6 +640,18 @@ async function loadHomepageSlides(){
  if(homepageSlideTimer)clearInterval(homepageSlideTimer);
  if(homepageSlides.length>1)restartHomepageSlideTimer();
 }
+// Refresh the shared OYMS 2.0 slide feed periodically so edits, publishing and
+// the "Also show this slide in CBT" choice reach an already-open CBT page.
+let oymsSlideSyncTimer=null;
+function startOymsSlideSync(){
+ if(oymsSlideSyncTimer)clearInterval(oymsSlideSyncTimer);
+ oymsSlideSyncTimer=setInterval(()=>{
+  if(document.visibilityState==="visible")loadHomepageSlides();
+ },30000);
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")loadHomepageSlides();
+ });
+}
 function buildHomepageSlideManager(){
  const card=document.createElement("section");card.className="data-card slide-manager";
  card.innerHTML='<div class="card-kicker">PUBLIC HOMEPAGE · SUPER ADMIN</div><h3>Manage homepage slideshow</h3><p class="muted tiny">Upload a JPG, PNG or WebP image (maximum 5 MB). Slides rotate every 7 seconds.</p><form id="homepage-slide-form" class="form-grid"><label>Slide title<input name="title" required maxlength="100"></label><label>Button label<input name="cta_label" maxlength="32" value="Explore"></label><label class="wide">Short description<textarea name="subtitle" maxlength="280" rows="2" required></textarea></label><label class="wide">Upload slide image<input name="slide_image" type="file" accept="image/jpeg,image/png,image/webp" required></label><label>Button destination<input name="cta_url" value="#/login/student" required></label><label>Display order<input name="display_order" type="number" min="0" step="1" value="0"></label><div class="wide"><button class="primary" type="submit">Upload and publish slide</button></div></form><div id="homepage-slide-feedback" class="muted tiny" aria-live="polite"></div><div class="section-title"><h2>Saved slides</h2></div><div id="homepage-slide-list" class="homepage-slide-list">Loading slides…</div>';
@@ -694,6 +706,7 @@ function routePortal(){
 window.addEventListener("hashchange",routePortal);
 routePortal();
 loadHomepageSlides();
+startOymsSlideSync();
 $("hero-prev")?.addEventListener("click",()=>{renderHomepageSlide(homepageSlideIndex-1);restartHomepageSlideTimer()});
 $("hero-next")?.addEventListener("click",()=>{renderHomepageSlide(homepageSlideIndex+1);restartHomepageSlideTimer()});
 if(db){

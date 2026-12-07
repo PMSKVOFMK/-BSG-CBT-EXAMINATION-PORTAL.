@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cbt-pwa-shell-v1';
+const CACHE_NAME = 'cbt-pwa-shell-v2';
 const SHELL_FILES = ['./', './index.html'];
 
 self.addEventListener('install', event => {
@@ -42,7 +42,21 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (['script', 'style', 'image', 'font'].includes(request.destination)) {
+  if (['script', 'style'].includes(request.destination)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetch(request, { cache: 'no-cache' });
+        if (fresh.ok && fresh.type === 'basic') await cache.put(request, fresh.clone());
+        return fresh;
+      } catch (_) {
+        return (await cache.match(request)) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  if (['image', 'font'].includes(request.destination)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);

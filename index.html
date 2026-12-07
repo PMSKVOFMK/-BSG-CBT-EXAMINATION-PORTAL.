@@ -67,27 +67,38 @@
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA service worker unavailable:', err)));
   }
   let deferredInstall = null;
+  const installPanel = document.createElement('section');
+  installPanel.setAttribute('aria-label', 'Install app');
+  installPanel.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px auto 26px;padding:16px 18px;width:min(1100px,calc(100% - 32px));border:1px solid #e4d9ef;border-radius:14px;background:linear-gradient(110deg,#fbf8ff,#fff);box-shadow:0 5px 18px #32115d12';
+  const installCopy = document.createElement('div');
+  installCopy.innerHTML = '<strong style="display:block;color:#35106f;font:800 15px system-ui">Use this portal like an app</strong><span style="display:block;margin-top:4px;color:#6f647c;font:12px/1.5 system-ui">Install it on your device for quick access from your home screen.</span>';
   const installButton = document.createElement('button');
   installButton.type = 'button';
-  installButton.textContent = 'Install App';
+  installButton.textContent = '⬇ Install App';
   installButton.setAttribute('aria-label', 'Install this portal as an app');
-  installButton.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9998;border:0;border-radius:999px;padding:12px 17px;background:#40117d;color:#fff;font:700 13px system-ui;box-shadow:0 6px 22px #0003;display:none;cursor:pointer';
-  document.body.appendChild(installButton);
+  installButton.style.cssText = 'border:0;border-radius:9px;padding:11px 17px;background:#40117d;color:#fff;font:800 13px system-ui;cursor:pointer;white-space:nowrap';
+  installPanel.append(installCopy, installButton);
+  const placement = document.querySelector('.portal-news-strip') || document.querySelector('.official-update-ticker');
+  if (placement) placement.insertAdjacentElement('afterend', installPanel);
+  else document.querySelector('main')?.append(installPanel);
+  if (window.matchMedia('(display-mode: standalone)').matches) installPanel.hidden = true;
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstall = event;
     installButton.style.display = 'block';
   });
   installButton.addEventListener('click', async () => {
-    if (!deferredInstall) return;
+    if (!deferredInstall) {
+      alert('To install: open this website in Chrome, tap the ⋮ menu, then choose “Install app” or “Add to Home screen”.');
+      return;
+    }
     deferredInstall.prompt();
     await deferredInstall.userChoice;
     deferredInstall = null;
-    installButton.style.display = 'none';
   });
   window.addEventListener('appinstalled', () => {
     deferredInstall = null;
-    installButton.style.display = 'none';
+    installPanel.hidden = true;
   });
 })();
 </script>

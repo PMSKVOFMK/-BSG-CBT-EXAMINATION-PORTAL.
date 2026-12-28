@@ -614,8 +614,8 @@ function renderHomepageSlide(index){
  const slide=slides[homepageSlideIndex];
  if(title)title.textContent=slide.title||"";
  if(desc)desc.textContent=slide.subtitle||"";
- if(cta){cta.hidden=!slide.cta_url;cta.textContent=(slide.cta_label||"Explore")+" →";cta.onclick=()=>{const target=String(slide.cta_url||"");if(target.startsWith("#"))location.hash=target.slice(1);else if(/^https?:\\/\\//i.test(target))window.open(target,"_blank","noopener,noreferrer")}}
- if(img){const hasImage=!!(slide.image_url&&/^https?:\\/\\//i.test(slide.image_url));if(hasImage){img.src=slide.image_url;img.classList.remove("hidden");banner.classList.add("has-slide")}else{img.removeAttribute("src");img.classList.add("hidden");banner.classList.remove("has-slide")}}
+ if(cta){cta.hidden=!slide.cta_url;cta.textContent=(slide.cta_label||"Explore")+" →";cta.onclick=()=>{const target=String(slide.cta_url||"");if(target.startsWith("#"))location.hash=target.slice(1);else if(/^https?:\/\//i.test(target))window.open(target,"_blank","noopener,noreferrer")}}
+ if(img){const hasImage=!!(slide.image_url&&/^https?:\/\//i.test(slide.image_url));if(hasImage){img.src=slide.image_url;img.classList.remove("hidden");banner.classList.add("has-slide")}else{img.removeAttribute("src");img.classList.add("hidden");banner.classList.remove("has-slide")}}
  if(dots){dots.replaceChildren();slides.forEach((_,i)=>{const d=document.createElement("button");d.type="button";d.className=i===homepageSlideIndex?"active":"";d.setAttribute("aria-label","Go to slide "+(i+1));d.addEventListener("click",()=>{renderHomepageSlide(i);restartHomepageSlideTimer()});dots.appendChild(d)})}
 }
 function restartHomepageSlideTimer(){if(homepageSlideTimer)clearInterval(homepageSlideTimer);homepageSlideTimer=setInterval(()=>renderHomepageSlide(homepageSlideIndex+1),7000)}
@@ -718,7 +718,7 @@ if(db){
 function showLogin(role){
  $("staff-hub").classList.add("hidden");
  currentRole=role;$("welcome").classList.add("hidden");$("dashboard").classList.add("hidden");$("auth").classList.remove("hidden");
- $("auth-title").textContent=role==="admin"?"Super Admin Login":role==="examiner"?"Examiner Login":role==="student"?"Student Login":role.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase())+" Login";
+ $("auth-title").textContent=role==="admin"?"Super Admin Login":role==="examiner"?"Examiner Login":role==="student"?"Student Login":role.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase())+" Login";
  $("auth-sub").textContent=role==="admin"?"Authorised portal administration access.":role==="examiner"?"Enter the unique Examiner ID issued by the Super Admin.":role==="student"?"Sign in to access your assigned examination workspace.":"Sign in with your authorised staff email and password to send student notifications.";
  $("identity-caption").textContent=role==="examiner"?"Examiner ID":role==="student"?"Seven-digit Student ID":"Registered email address";
  $("email").type=role==="examiner"||role==="student"?"text":"email";$("email").placeholder=role==="examiner"?"BSG-EXM-XXXXXXXX":role==="student"?"e.g. 1234567":"name@example.com";

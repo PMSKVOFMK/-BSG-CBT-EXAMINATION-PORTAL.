@@ -1,13 +1,13 @@
 {
-  "name": "BSG CBT Examination Portal",
-  "short_name": "CBT",
+  "name": "SANKALP CBT Plus Learning Management System — PM SHRI KV Ordnance Factory Medak",
+  "short_name": "SANKALP CBT Plus",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f7f4fb",
-  "theme_color": "#51266f",
-  "description": "Installable Bharat Scouts and Guides CBT Examination and Learning Portal.",
+  "theme_color": "#40117d",
+  "description": "SANKALP CBT Plus Learning Management System of PM SHRI Kendriya Vidyalaya Ordnance Factory Medak.",
   "icons": [
     {
       "src": "./assets/icon.svg",

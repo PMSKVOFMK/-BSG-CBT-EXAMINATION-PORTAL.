@@ -1,5 +1,5 @@
-const CACHE_NAME = 'cbt-pwa-shell-v2';
-const SHELL_FILES = ['./', './index.html'];
+const CACHE_NAME = 'sankalp-cbt-plus-pwa-shell-v3';
+const SHELL_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

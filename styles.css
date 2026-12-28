@@ -526,3 +526,22 @@ body{background:#f6f4f9}
 .welcome-banner.has-slide .welcome-visual:after{display:none!important;}
 .welcome-banner.has-slide .hero-slide-controls{position:absolute!important;z-index:5!important;right:18px!important;left:auto!important;bottom:14px!important;}
 @media(max-width:760px){.welcome-banner.has-slide{height:clamp(250px,56vw,360px)!important;min-height:250px!important;padding:0!important;}.welcome-banner.has-slide .hero-slide-controls{right:12px!important;bottom:12px!important;}}
+
+
+/* SANKALP CBT Plus — coordinated school-unit visual refinement */
+:root{--skp-navy:#12385f;--skp-blue:#17639a;--skp-purple:#58318b;--skp-orange:#ed922d;--skp-teal:#16877e}
+body{background:radial-gradient(ellipse at 8% 4%,#e8f2ff 0,transparent 32%),radial-gradient(ellipse at 94% 14%,#f5eafa 0,transparent 30%),#f4f7fb;color:#20334a}
+.portal-header{background:linear-gradient(105deg,#fff,#f3f8ff 64%,#fff8ef)!important;border-top:5px solid var(--skp-orange)!important;box-shadow:0 7px 24px #173c6712!important}
+.portal-header .brand-title{color:var(--skp-navy)!important;letter-spacing:.25px}
+.portal-header .brand-mark{border:2px solid #e4edf7;box-shadow:0 4px 14px #12385f18}
+button:not(.hero-slide-controls button),.staff-link,.primary{transition:transform .18s ease,box-shadow .18s ease}
+button:not(:disabled):hover,.staff-link:hover,.primary:hover{filter:saturate(1.08);box-shadow:0 6px 16px #12385f1c}
+.welcome-banner{border-bottom:5px solid var(--skp-orange)!important;box-shadow:0 12px 28px #12385f16}
+.data-card,.panel,.stat,.exam-card,.course-card,.lms-card{border-color:#dce6f1!important;box-shadow:0 6px 20px #173c670b}
+.dash-shell{background:radial-gradient(ellipse at 100% 0,#f0eafa 0,transparent 28%),#f4f7fb}
+.dash-head{border-bottom:3px solid var(--skp-orange)}
+.portal-news-strip,.notice{border-left:4px solid var(--skp-orange)}
+footer{background:linear-gradient(110deg,#102f50,#243e63 60%,#402967)!important;border-top:5px solid var(--skp-orange)!important;color:#eaf2fb!important}
+footer a{color:#ffd58d!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ed922d!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}

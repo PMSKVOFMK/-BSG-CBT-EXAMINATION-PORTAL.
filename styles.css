@@ -545,3 +545,36 @@ footer{background:linear-gradient(110deg,#102f50,#243e63 60%,#402967)!important;
 footer a{color:#ffd58d!important}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ed922d!important;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* SANKALP CBT Plus · refined internal workspace */
+#dashboard{background:linear-gradient(135deg,#f3f6fb 0%,#f7f3fb 52%,#eff6fa 100%);padding:clamp(12px,2.4vw,28px);border-radius:20px}
+#dashboard .dash-shell{max-width:1500px;margin:0 auto}
+#dashboard .dash-head{padding:21px 24px;background:linear-gradient(110deg,#fff,#f6f2fb);border:1px solid #e2e8f0;border-left:4px solid #e8b849;border-radius:17px;box-shadow:0 9px 26px #16375a0d}
+#dashboard .dash-head h1{color:#173b65;letter-spacing:-.7px}
+#dashboard .samagam-layout{gap:20px;align-items:stretch}
+#dashboard .samagam-sidebar{background:linear-gradient(165deg,#102f57 0%,#174b78 56%,#3f2870 100%);border-radius:18px;box-shadow:0 14px 32px #102f5724;padding:17px;min-height:calc(100vh - 150px)}
+#dashboard .samagam-side-brand{padding:10px 7px 20px}
+#dashboard .samagam-side-brand>span{border:1px solid #ffffff25;border-radius:14px;background:#ffffff17;color:#f3cb70}
+#dashboard .samagam-nav{gap:6px}
+#dashboard .samagam-nav button{padding:12px 11px;border:1px solid transparent;border-radius:11px;color:#dce8f4;transition:all .18s}
+#dashboard .samagam-nav button:hover{background:#ffffff16;color:#fff;border-color:#ffffff18;transform:translateX(2px)}
+#dashboard .samagam-nav button.active{background:linear-gradient(100deg,#ffffff25,#ffffff12);color:#fff;border-color:#ffffff28;box-shadow:inset 3px 0 #f2c96c}
+#dashboard .samagam-nav .nav-chevron{color:#b8cce0}
+#dashboard .samagam-side-foot{color:#c4d3e2;border-color:#ffffff24}
+#dashboard .samagam-page-heading{padding:7px 2px 17px}
+#dashboard .samagam-page-heading h2{font-size:clamp(23px,2.5vw,30px);letter-spacing:-.55px;color:#15395f}
+#dashboard .samagam-page .data-card,#dashboard .samagam-page .tile,#dashboard .samagam-page .exam-card{border:1px solid #e1e8f0;border-radius:15px;box-shadow:0 8px 24px #17375a0a}
+#dashboard .samagam-page .data-card{padding:20px}
+#dashboard .samagam-page .stats{gap:13px}
+#dashboard .samagam-page .tile{transition:transform .18s,box-shadow .18s}
+#dashboard .samagam-page .tile:hover{transform:translateY(-2px);box-shadow:0 13px 28px #17375a14}
+#dashboard .samagam-page .section-title{margin-top:28px}
+#dashboard .samagam-page .section-title h2{color:#183e68;letter-spacing:-.25px}
+#dashboard .samagam-page input:not([type=checkbox]):not([type=radio]),#dashboard .samagam-page select,#dashboard .samagam-page textarea{border-radius:9px;border-color:#d3deea;padding:10px 12px}
+#dashboard .samagam-page input:focus,#dashboard .samagam-page select:focus,#dashboard .samagam-page textarea:focus{outline:none;border-color:#4785b5;box-shadow:0 0 0 4px #4785b51b}
+#dashboard .samagam-page table{border-radius:12px;overflow:hidden}
+#dashboard .samagam-page th{background:#edf3f9;color:#355c7d}
+@media(max-width:850px){#dashboard{padding:10px;border-radius:0}#dashboard .samagam-layout{grid-template-columns:1fr}#dashboard .samagam-sidebar{position:relative;top:auto;min-height:0}#dashboard .samagam-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#dashboard .dash-head{padding:16px}#dashboard .samagam-nav{grid-template-columns:1fr 1fr}#dashboard .samagam-page .data-card{padding:15px}}
+@media(prefers-reduced-motion:reduce){#dashboard *{transition:none!important}}

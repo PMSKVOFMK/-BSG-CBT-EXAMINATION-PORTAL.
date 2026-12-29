@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-cbt-lms-portal-oyms-reminder-v18';
+const CACHE_NAME = 'sankalp-cbt-lms-home-sections-v19';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

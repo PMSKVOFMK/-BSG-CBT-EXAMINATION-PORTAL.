@@ -1176,3 +1176,65 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .portal-header .header-right .language-switch{width:100%}
  .welcome-copy h1{font-size:32px!important}
 }
+
+/* SANKALP homepage refresh — focused navigation, readable updates and responsive layout */
+.home-circular-updates{display:flex;align-items:center;gap:14px;min-height:54px;margin:16px 0 26px;padding:10px 14px;border:1px solid #e4d9ef;border-left:4px solid #e2b84e;border-radius:12px;background:#fff;box-shadow:0 5px 18px #32115d0a;overflow:hidden}
+.home-update-label{flex:0 0 auto;padding:7px 10px;border-radius:7px;background:#4c2472;color:#fff;font-size:10px;font-weight:900;letter-spacing:.9px}
+.home-update-track{display:flex;align-items:center;gap:20px;min-width:0;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+.home-update-track a{color:#244c79;text-decoration:none;font-size:12px;font-weight:800}
+.home-update-track a:hover{text-decoration:underline;color:#62358a}
+.home-update-separator{color:#d2a63d;font-size:9px}
+.cbt-public-nav{position:sticky;top:0;z-index:20;justify-content:flex-start;padding:12px 18px;margin:18px 0 14px;background:#fff}
+.cbt-public-nav a{padding:8px 13px;border-radius:8px}
+.cbt-public-nav a[href="#cbtAccess"]{background:#51266f;color:#fff}
+.welcome-banner{grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);min-width:0}
+.welcome-copy,.welcome-visual{min-width:0}
+.welcome-copy p{overflow-wrap:anywhere}
+.welcome-visual{border-radius:16px;overflow:hidden}
+.hero-slide-controls{bottom:16px}
+.hero-dots button{width:7px;height:7px;box-shadow:0 1px 4px #0003}
+.hero-dots button.active{width:22px}
+.role-access-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.role-access-grid .staff-choice{min-width:0}
+@media(max-width:900px){
+ .portal-header{align-items:flex-start;flex-wrap:wrap}
+ .portal-header .header-right{width:100%;justify-content:flex-start;gap:10px 16px}
+ .welcome-banner{grid-template-columns:minmax(0,1fr) minmax(190px,.75fr);padding:34px 30px}
+ .wrap{padding-left:18px;padding-right:18px}
+}
+@media(max-width:640px){
+ .portal-header{padding:12px 14px}
+ .portal-header .brand{width:100%;align-items:center}
+ .portal-header .brand-mark{flex-basis:48px;width:48px;height:48px}
+ .portal-header .brand-title{font-size:14px!important;line-height:1.25}
+ .portal-header .brand-subtitle{font-size:10px!important}
+ .portal-header .header-right{width:100%;justify-content:flex-start}
+ .portal-header .secure-label{font-size:9px}
+ .staff-link{padding:8px 10px}
+ .wrap{margin:16px auto;padding:0 12px}
+ .welcome-banner{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:25px 19px 70px;min-height:0;border-radius:16px}
+ .welcome-copy h1{font-size:clamp(32px,9vw,44px);margin:12px 0}
+ .welcome-copy p{font-size:13px;line-height:1.55}
+ .welcome-visual{min-height:170px;width:100%}
+ .visual-orbit{width:118px;height:118px}
+ .visual-orbit span{font-size:62px}
+ .visual-caption{margin-top:12px}
+ .visual-number{right:8px;bottom:0}
+ .hero-slide-photo{width:100%;height:100%;object-fit:cover}
+ .hero-slide-controls{left:16px;bottom:14px}
+ .home-circular-updates{align-items:flex-start;flex-direction:column;gap:9px;padding:12px}
+ .home-update-track{width:100%;padding-bottom:3px}
+ .cbt-public-nav{position:static;margin:12px 0;padding:9px;gap:6px}
+ .cbt-public-nav a{font-size:12px;padding:8px 11px}
+ .section-heading{align-items:flex-start;gap:8px;flex-direction:column}
+ .section-heading h2{font-size:22px}
+ .role-access-grid{grid-template-columns:1fr}
+ .role-access-grid .staff-choice{min-height:0;padding:20px}
+ .trust-row{justify-content:flex-start}
+ footer{padding:20px 14px;line-height:1.6}
+ footer .footer-inner{gap:8px}
+}
+@media(min-width:641px) and (max-width:900px){
+ .role-access-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .welcome-banner{min-height:320px}
+}

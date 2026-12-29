@@ -1,19 +1,19 @@
 {
   "name": "SANKALP CBT into LMS Portal — PM SHRI KV Ordnance Factory Medak",
-  "short_name": "SANKALP CBT into LMS",
+  "short_name": "SANKALP LMS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f7f4fb",
-  "theme_color": "#40117d",
-  "description": "SANKALP CBT into LMS Portal of PM SHRI Kendriya Vidyalaya Ordnance Factory Medak.",
+  "background_color": "#f7f5fa",
+  "theme_color": "#3b176b",
+  "description": "Integrated Learning Management System and Computer-Based Testing portal.",
   "icons": [
     {
-      "src": "./assets/icon.svg",
+      "src": "./assets/icon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

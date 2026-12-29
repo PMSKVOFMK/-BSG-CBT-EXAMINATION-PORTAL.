@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-cbt-lms-dashboard-recovery-v10';
+const CACHE_NAME = 'sankalp-cbt-lms-hindi-interface-v11';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

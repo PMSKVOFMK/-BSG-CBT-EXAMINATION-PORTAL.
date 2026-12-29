@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-cbt-lms-home-sections-v19';
+const CACHE_NAME = 'sankalp-cbt-lms-shared-slides-v20';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

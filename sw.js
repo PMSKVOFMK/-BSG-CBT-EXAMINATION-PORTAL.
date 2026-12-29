@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-cbt-lms-portal-polish-v15';
+const CACHE_NAME = 'sankalp-cbt-lms-portal-maintenance-v16';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

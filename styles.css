@@ -744,3 +744,82 @@ body{background:var(--skp-paper);color:var(--skp-ink)}
  .portal-header .header-right{display:flex!important;flex-wrap:wrap}
  .portal-header .language-switch{width:100%;margin:0}
 }
+
+/* SANKALP premium interface refresh — public landing and LMS */
+:root{--brand-ink:#182b49;--brand-purple:#402064;--brand-violet:#633b91;--brand-gold:#e8b75b;--brand-teal:#176f78;--surface:#fff;--canvas:#f4f6fb;--stroke:#e4e8f0}
+body{background:var(--canvas);color:var(--brand-ink);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.portal-header{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;padding:16px clamp(18px,4vw,60px)!important;background:#fff!important;border-top:5px solid var(--brand-gold)!important;border-bottom:1px solid var(--stroke)!important;box-shadow:0 8px 26px #152d4b0b!important}
+.portal-header .brand{gap:15px!important}
+.portal-header .brand-mark{width:62px!important;height:62px!important;flex:0 0 62px!important;border-radius:18px!important;background:#f7f4fb!important;border:1px solid #e5dcec!important;object-fit:contain!important;padding:4px!important}
+.portal-header .brand-copy{gap:5px!important}
+.portal-header .sankalp-brand-chip{background:var(--brand-purple)!important;color:#fff!important;border-radius:5px!important;padding:5px 10px!important;font-size:10px!important;letter-spacing:1.4px!important}
+.portal-header .sankalp-brand-chip b{color:#f4d184!important}
+.portal-header .brand-title{font-size:clamp(15px,1.65vw,23px)!important;color:#183454!important;letter-spacing:.01em!important;font-weight:850!important}
+.portal-header .brand-subtitle{font-size:10px!important;color:#6a4a91!important;letter-spacing:1.8px!important;font-weight:850!important}
+.portal-header .header-right{gap:9px!important}
+.portal-header .secure-label{background:#f6f8fb!important;color:#52627a!important;border:1px solid #e4e9f0!important}
+.portal-header .staff-link{border-radius:9px!important;padding:10px 14px!important;border:1px solid #e0d7ea!important;background:#fff!important;color:#48276d!important;font-weight:800!important}
+.portal-header .header-access-link{background:#48236f!important;color:#fff!important;border-color:#48236f!important}
+.welcome-banner{position:relative!important;isolation:isolate!important;display:grid!important;grid-template-columns:1.02fr .98fr!important;align-items:stretch!important;gap:22px!important;min-height:350px!important;padding:clamp(24px,4vw,48px)!important;border-radius:22px!important;background:linear-gradient(120deg,#24133f 0%,#44216d 53%,#155c68 120%)!important;box-shadow:0 20px 45px #20204725!important}
+.welcome-banner:before{content:"";position:absolute;z-index:-1;width:370px;height:370px;right:18%;top:-240px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+.welcome-copy .eyebrow{font-size:10px!important;letter-spacing:2px!important;color:#f4d58b!important}
+.welcome-copy h1{font-size:clamp(32px,4.1vw,54px)!important;line-height:1.04!important;letter-spacing:-1.8px!important;color:#fff!important}
+.welcome-copy h1 em{color:#f3cf7a!important}
+.welcome-copy p{font-size:14px!important;line-height:1.75!important;color:#e8e6f2!important;max-width:520px!important}
+.welcome-meta{gap:8px!important}
+.welcome-meta span{border:1px solid #ffffff35!important;background:#ffffff12!important;border-radius:7px!important;padding:7px 10px!important;color:#fff!important}
+.hero-action{border-radius:10px!important;padding:13px 18px!important;background:linear-gradient(110deg,#f2d28a,#e6b451)!important;color:#35204c!important;font-weight:900!important;box-shadow:0 8px 20px #120d2633!important}
+.welcome-visual{position:relative!important;align-self:stretch!important;min-height:270px!important;border-radius:16px!important;overflow:hidden!important;background:#fff!important;border:5px solid #ffffff20!important;box-shadow:0 15px 35px #120d2633!important}
+.welcome-visual .hero-slide-photo{object-fit:contain!important;background:#f8f7fb!important;padding:5px!important}
+.visual-orbit{border-color:#f1d080!important}
+.visual-caption{color:#f8e7bd!important}
+.hero-slide-controls button{background:#fff!important;color:#422365!important;border:1px solid #eee!important;box-shadow:0 5px 16px #10172a22!important}
+.cbt-public-nav{display:flex!important;gap:7px!important;flex-wrap:wrap!important;padding:12px 17px!important;margin-top:18px!important;background:#fff!important;border:1px solid var(--stroke)!important;border-radius:14px!important;box-shadow:0 6px 20px #192d4a08!important}
+.cbt-public-nav a{padding:10px 15px!important;border-radius:8px!important;color:#4b356a!important;font-size:12px!important;font-weight:800!important;text-decoration:none!important}
+.cbt-public-nav a:hover{background:#f0eaf7!important;color:#35105f!important}
+.section-heading{align-items:end!important;margin-bottom:17px!important}
+.section-heading h2{font-size:clamp(20px,2vw,27px)!important;color:#2e1b4d!important;letter-spacing:-.5px!important}
+.section-heading p{color:#69748a!important;font-size:12px!important}
+.portal-mark{background:#f0eaf7!important;color:#56347c!important;border-radius:7px!important;padding:7px 10px!important;font-weight:850!important}
+.samagam-quicklinks,.cbt-photo-gallery{padding:clamp(18px,2.5vw,27px)!important;border:1px solid var(--stroke)!important;border-radius:18px!important;background:#fff!important;box-shadow:0 9px 28px #1a2d4a09!important}
+.quicklink-grid{gap:12px!important}
+.quicklink-grid a{border:1px solid #e7e8ef!important;border-radius:13px!important;background:linear-gradient(145deg,#fff,#faf9fc)!important;padding:17px!important;color:#3e285b!important;transition:transform .18s,box-shadow .18s,border-color .18s!important}
+.quicklink-grid a:hover{transform:translateY(-3px)!important;border-color:#cbb9dc!important;box-shadow:0 12px 24px #38215c12!important}
+.quicklink-grid b{font-size:13px!important}
+.quicklink-grid small{color:#758096!important;line-height:1.5!important}
+.role-access-grid{gap:15px!important}
+.role-access-grid .staff-choice{position:relative;overflow:hidden;border:1px solid #e4e5ee!important;border-radius:17px!important;background:#fff!important;padding:21px!important;box-shadow:0 8px 25px #1a2d4a0a!important;transition:transform .2s,box-shadow .2s!important}
+.role-access-grid .staff-choice:hover{transform:translateY(-4px)!important;box-shadow:0 15px 30px #1a2d4a14!important}
+.staff-choice-icon{display:grid!important;place-items:center;width:47px!important;height:47px!important;border-radius:14px!important;background:#f1ebf8!important;color:#542d7d!important;font-size:23px!important}
+.role-access-grid .staff-choice h3{color:#282044!important;font-size:17px!important}
+.role-access-grid .staff-choice p{color:#6e7587!important;line-height:1.65!important}
+.staff-choice-link{border-radius:9px!important;padding:11px 14px!important;background:linear-gradient(110deg,#432064,#684094)!important}
+.explore-bsg,.portal-feature-grid{gap:14px!important}
+.bsg-section-card,.portal-feature{border:1px solid #e4e5ee!important;border-radius:15px!important;background:#fff!important;box-shadow:0 6px 20px #1a2d4a08!important}
+.bsg-section-card h3,.portal-feature b{color:#342050!important}
+.bsg-section-card p,.portal-feature small{color:#737b8d!important}
+#dashboard{background:#f4f6fb!important}
+#dashboard .samagam-sidebar{background:linear-gradient(165deg,#24133f,#43216a 70%,#155c68)!important;border-radius:18px!important;box-shadow:0 14px 30px #24133f24!important}
+#dashboard .samagam-nav button.active{background:#ffffff1e!important;box-shadow:inset 4px 0 #edc36c!important}
+#dashboard .dash-head{border:1px solid #e4e7ef!important;border-radius:16px!important;background:#fff!important}
+#dashboard .samagam-page-heading h2{color:#342050!important}
+#dashboard .samagam-page .data-card,#dashboard .samagam-page .exam-card,#dashboard .samagam-page .tile{border:1px solid #e5e6ee!important;border-radius:15px!important;background:#fff!important;box-shadow:0 7px 22px #1a2d4a09!important}
+#dashboard .samagam-page .table-wrap th{background:#f0eaf7!important;color:#4b2d6c!important}
+.lms-hero{background:linear-gradient(112deg,#24133f,#4a2673 62%,#176c73)!important;border-radius:18px!important;padding:28px!important}
+.lms-course-card,.lms-lesson-card{border:1px solid #e4e5ed!important;border-radius:15px!important;box-shadow:0 8px 24px #1a2d4a0b!important}
+.lms-course-card h3,.lms-lesson-card h3{color:#342050!important}
+.lms-progress span{background:linear-gradient(90deg,#744aa0,#18818a)!important}
+@media(max-width:760px){
+ .portal-header{display:grid!important;grid-template-columns:1fr!important;padding:12px 15px!important;gap:11px!important}
+ .portal-header .brand{gap:11px!important}
+ .portal-header .brand-mark{width:49px!important;height:49px!important;flex-basis:49px!important;border-radius:14px!important}
+ .portal-header .brand-title{font-size:14px!important;line-height:1.25!important}
+ .portal-header .brand-subtitle{font-size:9px!important;letter-spacing:1.2px!important}
+ .portal-header .header-right{width:100%;justify-content:flex-start!important;gap:7px!important}
+ .portal-header .secure-label{display:none!important}
+ .portal-header .staff-link{font-size:10px!important;padding:9px!important}
+ .welcome-banner{grid-template-columns:1fr!important;padding:23px!important;gap:17px!important}
+ .welcome-visual{min-height:190px!important}
+ .cbt-public-nav{overflow-x:auto;flex-wrap:nowrap!important}
+ .cbt-public-nav a{white-space:nowrap}
+}

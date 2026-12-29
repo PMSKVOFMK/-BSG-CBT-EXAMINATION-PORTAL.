@@ -2,6 +2,19 @@
 const cfg=window.BSG_CBT_CONFIG||{};
 const ready=!!(cfg.url&&cfg.anonKey&&window.supabase);
 const db=ready?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+const PORTAL_MAINTENANCE_MODE=true;
+function enforcePublicHomepage(){
+ document.body.dataset.portalRole="home";
+ document.getElementById("auth")?.classList.add("hidden");
+ document.getElementById("dashboard")?.classList.add("hidden");
+ document.getElementById("staff-hub")?.classList.add("hidden");
+ document.getElementById("welcome")?.classList.remove("hidden");
+ if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+}
+document.addEventListener("submit",event=>{
+ if(PORTAL_MAINTENANCE_MODE&&event.target?.id==="login-form"){event.preventDefault();event.stopImmediatePropagation();enforcePublicHomepage();}
+},true);
+
 let currentRole=null,currentProfile=null,activeExam=null,examTimer=null,saveTimer=null,notificationChannel=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -735,6 +748,7 @@ function buildHomepageSlideManager(){
 }
 
 function routePortal(){
+ if(PORTAL_MAINTENANCE_MODE){enforcePublicHomepage();return;}
  const route=location.hash.toLowerCase().replace(/\/$/,"");
  $("staff-hub").classList.add("hidden");
  if(route==="#/staff"||route==="#/staff/patrol-management"){document.body.dataset.portalRole="patrol_management";showStaffPortal()}
@@ -753,10 +767,13 @@ startOymsSlideSync();
 $("hero-prev")?.addEventListener("click",()=>{renderHomepageSlide(homepageSlideIndex-1);restartHomepageSlideTimer()});
 $("hero-next")?.addEventListener("click",()=>{renderHomepageSlide(homepageSlideIndex+1);restartHomepageSlideTimer()});
 if(db){
- db.auth.getSession().then(({data,error})=>{
-  if(error){console.warn("Session restore:",error.message);return}
-  if(data?.session?.user&&!currentProfile)loadDashboard();
- });
+ if(PORTAL_MAINTENANCE_MODE){
+  db.auth.signOut({scope:"local"}).catch(err=>console.warn("Temporary portal lock:",err));
+  try{const projectRef=(cfg.url||"").match(/^https:\/\/([^.]+)\.supabase\.co/i)?.[1];if(projectRef)localStorage.removeItem("sb-"+projectRef+"-auth-token")}catch(err){console.warn("Session cleanup:",err)}
+  enforcePublicHomepage();
+ }else{
+  db.auth.getSession().then(({data,error})=>{if(error){console.warn("Session restore:",error.message);return}if(data?.session?.user&&!currentProfile)loadDashboard();});
+ }
 }
 
 /* Examiner ID authentication and Super Admin account register refresh. */

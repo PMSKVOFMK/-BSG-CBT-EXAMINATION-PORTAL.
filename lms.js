@@ -12,20 +12,24 @@
     const root=document.getElementById('dash-content');
     const nav=root?.querySelector('.samagam-nav');
     const pages=root?.querySelector('.samagam-pages');
-    if(!root || root.querySelector('.samagam-page[data-page="lms"]')) return;
-    const page=document.createElement('section');
-    page.className='samagam-page';
-    page.dataset.page='lms';
-    page.innerHTML='<div class="samagam-page-heading"><span class="eyebrow">BHARAT SCOUTS &amp; GUIDES · LEARN BY DOING</span><h2>Learning Management System</h2></div><div id="lms-content" class="lms-shell"><p class="muted">Loading learning courses…</p></div>';
-    if(pages){pages.appendChild(page);}
-    else {page.classList.add('data-card');root.appendChild(page);}
+    if(!root) return;
+    let page=root.querySelector('.samagam-page[data-page="lms"]');
+    let button=nav?.querySelector('button[data-page="lms"]');
+    if(!page){
+      page=document.createElement('section');
+      page.className='samagam-page';
+      page.dataset.page='lms';
+      if(pages) pages.appendChild(page);
+      else {page.classList.add('data-card');root.appendChild(page);}
+    }
+    page.innerHTML='<div class="samagam-page-heading"><span class="eyebrow">SANKALP CBT PLUS · LEARN BY DOING</span><h2>Learning Management System</h2><p class="muted">Learning resources and CBT examinations in one integrated portal.</p></div><div id="lms-content" class="lms-shell"><p class="muted">Loading learning courses…</p></div>';
     if(nav){
-      const b=document.createElement('button');b.type='button';b.dataset.page='lms';b.className='lms-nav-added';
-      b.innerHTML='<span class="nav-icon">📚</span><span>Learning Hub</span><span class="nav-chevron">›</span>';
-      b.addEventListener('click',()=>{pages.querySelectorAll('.samagam-page').forEach(p=>p.classList.toggle('active',p===page));nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));loadCourses();});
-      nav.appendChild(b);
-    } else {
-      const open=document.createElement('button');open.className='primary';open.textContent='Open Learning Hub';open.addEventListener('click',()=>{page.scrollIntoView({behavior:'smooth'});loadCourses();});page.prepend(open);
+      if(!button){button=document.createElement('button');button.type='button';button.dataset.page='lms';button.className='lms-nav-added';nav.appendChild(button);}
+      button.innerHTML='<span class="nav-icon">📚</span><span>Learning &amp; CBT</span><span class="nav-chevron">›</span>';
+      if(!button.dataset.lmsWired){
+        button.dataset.lmsWired='yes';
+        button.addEventListener('click',()=>{pages?.querySelectorAll('.samagam-page').forEach(p=>p.classList.toggle('active',p===page));nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));loadCourses();});
+      }
     }
     loadCourses();
   }

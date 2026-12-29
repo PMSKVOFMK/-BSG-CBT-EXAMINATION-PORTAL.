@@ -23,7 +23,10 @@ if(logoutButton){
   logoutButton.dataset.busy="0";logoutButton.disabled=false;logoutButton.textContent=portalLanguage==="hi"?"लॉग आउट ↗":"Sign out ↗";
  });
 }
+let dashboardLoadPromise=null;
 async function loadDashboard(){
+ if(dashboardLoadPromise)return dashboardLoadPromise;
+ dashboardLoadPromise=(async()=>{
  if(!db){$("auth-error").textContent="Database configuration is missing. Reload after setup.";return}
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){$("auth-error").textContent=userError?.message||"Please sign in again.";return}
@@ -37,8 +40,13 @@ async function loadDashboard(){
  const institution=$("dashboard-institution");if(institution)institution.textContent="PM SHRI Kendriya Vidyalaya, Ordnance Factory, Medak, Eddumailaram · School Code: 1525";
  $("user-email").textContent=(profile.full_name||"Portal user")+(profile.section?" · "+profile.section.toUpperCase()+" SECTION":"")+(profile.role==="student"&&profile.candidate_id?" · Student ID: "+profile.candidate_id:" · "+(profile.email||user.email||""))+(profile.role==="examiner"&&profile.examiner_code?" · Examiner ID: "+profile.examiner_code:"");
  try{await renderDashboard()}catch(err){$("dash-content").innerHTML='<div class="data-card"><h3>Dashboard could not be loaded</h3><p class="error">'+esc(err?.message||"Please refresh and try again.")+'</p><button class="secondary" type="button" onclick="renderDashboard()">Retry dashboard</button></div>'}
+ })();
+ try{return await dashboardLoadPromise;}finally{dashboardLoadPromise=null;}
 }
+let dashboardRenderPromise=null;
 async function renderDashboard(){
+ if(dashboardRenderPromise)return dashboardRenderPromise;
+ dashboardRenderPromise=(async()=>{
  const root=$("dash-content");root.innerHTML='<div class="data-card dashboard-loading" role="status"><p class="muted">Loading workspace…</p><p class="muted tiny">Connecting to examination records. If this takes too long, an error and retry option will appear.</p></div>';
  try{
   if(currentRole==="admin")await withPortalTimeout(adminDashboard(root),"Super Admin workspace data",16000);
@@ -53,6 +61,8 @@ async function renderDashboard(){
  }
  try{await withPortalTimeout(renderNotificationCentre(root),"Notification centre",10000)}
  catch(err){console.error("SANKALP notification centre:",err);root.insertAdjacentHTML("beforeend",'<section class="data-card"><p class="muted tiny">Notification centre is temporarily unavailable: '+esc(err?.message||"Connection timed out.")+'</p></section>')}
+ })();
+ try{return await dashboardRenderPromise;}finally{dashboardRenderPromise=null;}
 }
 async function adminDashboard(root){
  const [{data:exams,error:examError},{count:examiners},{count:students},{count:submissions},{data:examinerProfiles,error:profileError},{data:studentProfiles,error:studentError}]=await Promise.all([
@@ -64,7 +74,7 @@ async function adminDashboard(root){
   db.from("profiles").select("id,full_name,candidate_id,scout_guide_number,section,candidate_level,created_at,account_locked").eq("role","student").order("created_at",{ascending:false})
  ]);
  if(examError||profileError||studentError){root.textContent=(examError||profileError||studentError).message;return}
- root.innerHTML=`<div class="stats"><div class="tile"><strong>${exams?.length||0}</strong><span>Examinations</span></div><div class="tile"><strong>${examiners||0}</strong><span>Examiner Profiles</span></div><div class="tile"><strong>${students||0}</strong><span>Registered Students</span></div><div class="tile"><strong>${submissions||0}</strong><span>Submitted Answer Sheets</span></div></div>
+ root.innerHTML=`${adminQueryIssues.length?'<section class="data-card dashboard-query-warning" role="status"><b>Some dashboard data could not be loaded</b><p class="muted tiny">The available sections remain open. Failed requests: '+adminQueryIssues.map(([name,error])=>esc(name)+': '+esc(error?.message||'Request failed')).join(' · ')+'. Use Retry workspace loading to try again.</p><button type="button" class="secondary" id="retry-admin-queries">Retry failed dashboard data</button></section>':''}<div class="stats"><div class="tile"><strong>${exams?.length||0}</strong><span>Examinations</span></div><div class="tile"><strong>${examiners||0}</strong><span>Examiner Profiles</span></div><div class="tile"><strong>${students||0}</strong><span>Registered Students</span></div><div class="tile"><strong>${submissions||0}</strong><span>Submitted Answer Sheets</span></div></div>
  <section class="data-card admin-examiner-profiles"><div class="card-kicker">STAFF MANAGEMENT · SUPER ADMIN</div><h3>Examiner Profiles</h3><p class="muted tiny">Create a separate login for each Scout or Guide examiner. The portal generates the Examiner Login ID automatically.</p>
  <form id="users-form" class="form-grid">
  <label>Examiner full name<input name="full_name" required placeholder="Enter examiner's full name"></label>
@@ -798,15 +808,25 @@ async function exportAccountIds(kind){
  else{const cols=Object.keys(rows[0]),csv=[cols,...rows.map(r=>cols.map(c=>r[c]))].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="BSG-"+kind+"-IDs.csv";a.click();URL.revokeObjectURL(a.href);}
 }
 async function adminDashboard(root){
- const [{data:exams,error:examErr},{count:examiners},{count:students},{count:submissions},{data:examinerRows,error:listError},{data:candidateRows,error:candidateErr},{data:questions,error:questionErr}]=await withPortalTimeout(Promise.all([
-  db.from("exams").select("*").order("created_at",{ascending:false}),
-  db.from("profiles").select("*",{count:"exact",head:true}).eq("role","examiner"),
-  db.from("profiles").select("*",{count:"exact",head:true}).eq("role","student"),
-  db.from("submissions").select("*",{count:"exact",head:true}),
-  db.from("profiles").select("id,full_name,email,examiner_code,section,created_at").eq("role","examiner").order("created_at",{ascending:false}),
-  db.from("profiles").select("id,full_name,candidate_id,bsg_uid,section,candidate_level,created_at").eq("role","student").order("created_at",{ascending:false}).limit(250),
-  db.from("questions").select("exam_id,id")
- ]),"Super Admin database queries",15000);
+ const runAdminQuery=async(label,query)=>{
+  try{const result=await withPortalTimeout(query,label,12000);return {...result,error:result?.error||null}}
+  catch(error){return {data:null,count:null,error}}
+ };
+ const [examResult,examinerCountResult,studentCountResult,submissionCountResult,examinerListResult,candidateListResult,questionResult]=await Promise.all([
+  runAdminQuery("Question paper list",db.from("exams").select("*").order("created_at",{ascending:false})),
+  runAdminQuery("Examiner account count",db.from("profiles").select("*",{count:"exact",head:true}).eq("role","examiner")),
+  runAdminQuery("Student account count",db.from("profiles").select("*",{count:"exact",head:true}).eq("role","student")),
+  runAdminQuery("Submission count",db.from("submissions").select("*",{count:"exact",head:true})),
+  runAdminQuery("Examiner register",db.from("profiles").select("id,full_name,email,examiner_code,section,created_at").eq("role","examiner").order("created_at",{ascending:false})),
+  runAdminQuery("Student register",db.from("profiles").select("id,full_name,candidate_id,bsg_uid,section,candidate_level,created_at").eq("role","student").order("created_at",{ascending:false}).limit(250)),
+  runAdminQuery("Question counts",db.from("questions").select("exam_id,id"))
+ ]);
+ const exams=examResult.data||[],examErr=examResult.error;
+ const examiners=examinerCountResult.count??0,students=studentCountResult.count??0,submissions=submissionCountResult.count??0;
+ const examinerRows=examinerListResult.data||[],listError=examinerListResult.error;
+ const candidateRows=candidateListResult.data||[],candidateErr=candidateListResult.error;
+ const questions=questionResult.data||[],questionErr=questionResult.error;
+ const adminQueryIssues=[["Question papers",examErr],["Examiner count",examinerCountResult.error],["Student count",studentCountResult.error],["Submission count",submissionCountResult.error],["Examiner register",listError],["Student register",candidateErr],["Question counts",questionErr]].filter(x=>x[1]);
  const qCounts={};(questions||[]).forEach(q=>qCounts[q.exam_id]=(qCounts[q.exam_id]||0)+1);
  root.innerHTML=`<div class="stats"><div class="tile"><strong>${exams?.length||0}</strong><span>Question papers</span></div><div class="tile"><strong>${examiners||0}</strong><span>Examiner accounts</span></div><div class="tile"><strong>${students||0}</strong><span>Student accounts</span></div><div class="tile"><strong>${submissions||0}</strong><span>Submissions</span></div></div>
  <div class="admin-module-grid">
@@ -825,6 +845,7 @@ async function adminDashboard(root){
  <section class="data-card"><div class="section-title"><h2>Examiner register</h2><span class="portal-mark">${examinerRows?.length||0} ACCOUNTS</span></div><div class="action-row"><button class="secondary" onclick="exportAccountIds('examiner')">Download Examiner Register</button></div>${listError?'<p class="error">'+esc(listError.message)+'</p>':(examinerRows||[]).length?'<div class="table-wrap"><table><thead><tr><th>Examiner ID</th><th>Section</th><th>Name</th><th>Email</th></tr></thead><tbody>'+(examinerRows||[]).map(p=>'<tr><td><b>'+esc(p.examiner_code||'')+'</b></td><td>'+esc((p.section||'').toUpperCase())+'</td><td>'+esc(p.full_name||'')+'</td><td>'+esc(p.email||'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No examiners created yet.</p>'}</section>
  <section class="data-card" id="admin-account-register"><div class="section-title"><h2>All Created Login Accounts</h2><span class="portal-mark">${(examinerRows||[]).length+(candidateRows||[]).length} ACCOUNTS</span></div><p class="muted tiny">Permanent account register from the database. Use this table to identify which login ID belongs to each person. Passwords are not stored or displayed here.</p><div class="table-wrap"><table><thead><tr><th>Role</th><th>Login ID</th><th>Name</th><th>Email</th><th>Section</th><th>Created</th></tr></thead><tbody>${[...(examinerRows||[]).map(p=>({role:"Examiner",id:p.examiner_code,name:p.full_name,email:p.email,section:p.section,created:p.created_at})),...(candidateRows||[]).map(p=>({role:"Student",id:p.candidate_id,name:p.full_name,email:"",section:p.section,created:p.created_at}))].sort((a,b)=>new Date(b.created||0)-new Date(a.created||0)).map(p=>'<tr><td>'+p.role+'</td><td><b>'+esc(p.id||"—")+'</b></td><td>'+esc(p.name||"")+'</td><td>'+esc(p.email||"—")+'</td><td>'+esc((p.section||"").toUpperCase())+'</td><td>'+(p.created?new Date(p.created).toLocaleDateString():"—")+'</td></tr>').join("")||'<tr><td colspan="6">No accounts created yet.</td></tr>'}</tbody></table></div></section><section class="data-card" id="admin-results"><h2>Results & reporting</h2><p class="muted tiny">Download result sheets for examinations that have student submissions.</p>${(exams||[]).map(x=>'<div class="action-row"><b>'+esc(x.title)+'</b><button class="secondary" onclick="exportResults(\''+x.id+'\',\'xlsx\')">Excel</button><button class="secondary" onclick="exportResults(\''+x.id+'\',\'pdf\')">Print / PDF</button></div>').join('')||'<p class="muted">No examinations available.</p>'}</section>
  <div class="notice">Super Admin controls examiner accounts, question papers, answer keys, publication and results oversight. The existing Super Admin account and credentials are unchanged.</div>`;
+ const retryAdmin=$("retry-admin-queries");if(retryAdmin)retryAdmin.addEventListener("click",()=>renderDashboard());
  buildAdminWorkspace(root);
  const resultsSection=$("admin-results");
  if(resultsSection){

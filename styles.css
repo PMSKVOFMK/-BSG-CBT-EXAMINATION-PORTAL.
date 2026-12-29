@@ -834,3 +834,88 @@ body{background:var(--canvas);color:var(--brand-ink);font-family:Inter,"Segoe UI
 }
 .welcome-banner.has-slide .welcome-visual:after{display:none!important}
 .cbt-gallery-card img{object-fit:contain!important;background:#f7f5fa!important}
+
+
+/* SANKALP CBT into LMS — role dashboards and sign-in redesign */
+#auth{max-width:1120px!important;margin:22px auto 38px!important;padding:0 14px}
+#auth .auth-topline{padding:0 4px 10px}
+#auth .auth-layout{grid-template-columns:minmax(280px,.88fr) minmax(360px,1.12fr)!important;min-height:520px!important;border:1px solid #e6dced!important;border-radius:22px!important;box-shadow:0 22px 55px #27113d18!important;background:#fff!important}
+#auth .auth-intro{padding:clamp(28px,4vw,52px)!important;background:radial-gradient(circle at 85% 15%,#a67bd64a,transparent 28%),linear-gradient(145deg,#281047 0%,#4b2078 58%,#176c76 135%)!important}
+#auth .auth-intro:after{border-color:#ffffff25!important;box-shadow:0 0 0 30px #ffffff0b,0 0 0 62px #ffffff07!important}
+#auth .auth-intro .eyebrow{color:#f4d58e!important;letter-spacing:1.7px}
+#auth .auth-intro h1{font-size:clamp(30px,3.8vw,46px)!important;line-height:1.08!important;letter-spacing:-.8px!important}
+#auth .auth-intro p{max-width:390px;color:#f0e8f7!important;font-size:14px!important}
+#auth .auth-seal{color:#f1cf79!important;font-size:84px!important}
+#auth .auth-note{color:#e7d9f2!important}
+#auth .auth-card{padding:clamp(26px,4vw,52px)!important;gap:5px}
+#auth .auth-card-head{margin-bottom:24px!important}
+#auth .auth-card-head h2{font-size:clamp(22px,2.5vw,29px)!important;color:#30144f!important;letter-spacing:-.5px}
+#auth .auth-card-head .eyebrow{color:#7a5598!important}
+#auth .mini-crest{background:#f1eafa!important;color:#4a2178!important;border:1px solid #e1d4ed!important;width:54px!important;height:54px!important;border-radius:16px!important;font-size:27px!important}
+#auth .auth-card label{color:#3c3150!important;font-size:12px!important;letter-spacing:.15px}
+#auth .auth-card input{height:51px!important;border:1px solid #ddd3e7!important;border-radius:11px!important;background:#fdfcff!important}
+#auth .auth-card input:focus{outline:3px solid #70499a20!important;border-color:#79539c!important}
+#auth .auth-card .full{height:51px!important;border-radius:11px!important;background:linear-gradient(105deg,#3a1766,#673b98)!important;box-shadow:0 8px 18px #3a17662b!important}
+#auth .auth-card .staff-link{margin-top:10px!important;border:1px solid #e2d7ed!important;border-radius:10px!important;padding:11px 14px!important;color:#51277c!important;background:#f7f3fb!important}
+#dashboard{max-width:1500px;margin:0 auto;padding:0 18px}
+#dashboard .dash-shell{display:grid;gap:18px}
+#dashboard .dash-head{position:relative;overflow:hidden;display:flex;align-items:center;min-height:138px;padding:27px 30px!important;border:0!important;border-radius:20px!important;background:radial-gradient(circle at 88% 12%,#ffffff28,transparent 25%),linear-gradient(112deg,#2b104e 0%,#54258a 58%,#176f78 125%)!important;box-shadow:0 16px 36px #29114c22!important;color:#fff!important}
+#dashboard .dash-head:after{content:"";position:absolute;right:7%;top:-130px;width:260px;height:260px;border:1px solid #ffffff26;border-radius:50%;box-shadow:0 0 0 28px #ffffff09,0 0 0 56px #ffffff06;pointer-events:none}
+#dashboard .dash-head .eyebrow{color:#f5d98f!important}
+#dashboard .dash-head h1{color:#fff!important;font-size:clamp(26px,3vw,36px)!important;letter-spacing:-.6px!important}
+#dashboard .dash-head p{color:#eee5f6!important}
+#dashboard .dash-head #logout{position:relative;z-index:2;border:1px solid #ffffff50!important;background:#ffffff18!important;color:#fff!important;border-radius:10px!important;padding:11px 16px!important}
+#dash-content{min-width:0}
+#dashboard .stats{gap:14px!important;margin:0 0 20px!important}
+#dashboard .tile{position:relative;overflow:hidden;border:1px solid #e7deef!important;border-radius:16px!important;padding:20px!important;box-shadow:0 8px 24px #29114c0b!important;background:linear-gradient(145deg,#fff,#fbf9fd)!important}
+#dashboard .tile:after{content:"";position:absolute;right:-20px;top:-25px;width:80px;height:80px;border-radius:50%;background:#eee5f7;opacity:.6}
+#dashboard .tile strong{position:relative;z-index:1;color:#482174!important;font-size:30px!important}
+#dashboard .tile span{position:relative;z-index:1;color:#70758a!important}
+#dashboard .data-card,#dashboard .exam-card,#dashboard .samagam-sidebar,#dashboard .samagam-page .panel{border:1px solid #e6ddec!important;border-radius:16px!important;box-shadow:0 8px 24px #29114c0b!important}
+#dashboard .samagam-layout{grid-template-columns:252px minmax(0,1fr)!important;gap:18px!important;margin-top:0!important}
+#dashboard .samagam-sidebar{background:linear-gradient(165deg,#2c104e 0%,#4e247b 65%,#175e6a 130%)!important;border:0!important;border-radius:18px!important;padding:17px!important;box-shadow:0 12px 30px #2c104e20!important}
+#dashboard .samagam-side-brand{border-color:#ffffff28!important}
+#dashboard .samagam-side-brand>span{background:#ffffff18!important;color:#f5d78e!important}
+#dashboard .samagam-side-brand b{color:#fff!important}
+#dashboard .samagam-side-brand small{color:#e0d2ef!important}
+#dashboard .samagam-nav-label{color:#cbb7de!important}
+#dashboard .samagam-nav button{color:#eee6f5!important;border:1px solid transparent!important;border-radius:10px!important;padding:12px 10px!important}
+#dashboard .samagam-nav button:hover{background:#ffffff16!important;color:#fff!important}
+#dashboard .samagam-nav button.active{background:#ffffff20!important;color:#fff!important;border-color:#ffffff24!important;box-shadow:inset 4px 0 #f1cc73!important}
+#dashboard .samagam-nav .nav-icon{color:#f2d58c!important}
+#dashboard .samagam-page-heading{padding:8px 2px 17px!important}
+#dashboard .samagam-page-heading h2{font-size:27px!important;letter-spacing:-.5px!important;color:#321550!important}
+#dashboard .samagam-page-heading p{color:#73778a!important;line-height:1.65}
+#dashboard .samagam-page .stats{margin:0 0 18px!important}
+#dashboard .samagam-page .admin-module{border:1px solid #e7deef!important;border-radius:15px!important;padding:19px!important;box-shadow:0 7px 22px #29114c0a!important}
+#dashboard .samagam-page .admin-module:hover{border-color:#cbb7df!important;transform:translateY(-2px)}
+#dashboard .samagam-page .admin-module b{color:#44206e!important}
+#dashboard .samagam-page .admin-module span{color:#70758a!important}
+#dashboard .samagam-page th{background:#f1ebf7!important;color:#4c2b70!important}
+#dashboard .samagam-page td{border-color:#eee8f3!important}
+#dashboard .samagam-page input,#dashboard .samagam-page select,#dashboard .samagam-page textarea{border-radius:10px!important;border-color:#ddd4e8!important}
+#dashboard .samagam-page button.primary,#dashboard .samagam-page .primary{background:linear-gradient(105deg,#3a1766,#673b98)!important;color:#fff!important;border-radius:10px!important}
+#dashboard .samagam-page button.secondary,#dashboard .samagam-page .secondary{background:#f1eafa!important;color:#4b2377!important;border:1px solid #e0d3eb!important}
+#dashboard .cbt-layout{border-radius:17px!important}
+#dashboard .question,#dashboard .exam-card{border-color:#e6ddec!important;border-radius:15px!important;box-shadow:0 7px 22px #29114c0a!important}
+@media(max-width:850px){
+ #auth .auth-layout{grid-template-columns:1fr!important}
+ #auth .auth-intro{min-height:230px!important;padding:25px!important}
+ #auth .auth-seal{position:absolute!important;right:28px!important;top:45px!important;font-size:58px!important;margin:0!important}
+ #auth .auth-card{padding:25px!important}
+ #dashboard .samagam-layout{grid-template-columns:1fr!important}
+ #dashboard .samagam-sidebar{position:relative!important;top:auto!important;min-height:0!important}
+ #dashboard .samagam-nav{display:flex!important;overflow-x:auto!important;gap:6px!important;padding-bottom:5px}
+ #dashboard .samagam-nav button{min-width:max-content!important}
+ #dashboard .samagam-side-foot{display:none!important}
+ #dashboard .dash-head{padding:20px!important}
+}
+@media(max-width:520px){
+ #dashboard{padding:0 9px}
+ #dashboard .dash-head{align-items:flex-start;flex-direction:column;gap:12px}
+ #dashboard .dash-head h1{font-size:26px!important}
+ #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .tile{padding:14px!important}
+ #dashboard .tile strong{font-size:24px!important}
+ #dashboard .samagam-page-heading h2{font-size:22px!important}
+}

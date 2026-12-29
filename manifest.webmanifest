@@ -1,13 +1,13 @@
 {
-  "name": "SANKALP CBT into LMS Portal — PM SHRI KV Ordnance Factory Medak",
-  "short_name": "SANKALP LMS",
+  "name": "SANKALP CBT × LMS Portal — PM SHRI KV Ordnance Factory Medak",
+  "short_name": "SANKALP CBT × LMS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f7f5fa",
   "theme_color": "#3b176b",
-  "description": "Integrated Learning Management System and Computer-Based Testing portal.",
+  "description": "Integrated Computer-Based Testing and Learning Management System portal.",
   "icons": [
     {
       "src": "https://pmskvofmk.github.io/BSG-OYMS-40-KV-OF-MEDAK/assets/sankalp-logo.webp?v=14",

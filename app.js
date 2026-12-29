@@ -144,7 +144,7 @@ async function renderNotificationCentre(root){
  const unread=rows.filter(n=>!n.read_at).length;
  const section=document.createElement("section");section.className="data-card notification-centre";section.id="notification-centre";
  section.innerHTML=`
- <div class="notification-heading"><div><span class="eyebrow">BSG COMMUNICATIONS</span><h2><span aria-hidden="true">🔔</span> Notification Centre</h2><p class="muted tiny">${isStudent?"Messages from your authorised school and Scouting leaders.":"Send announcements directly to student dashboards."}</p></div><span class="notification-count">${isStudent?unread+" unread":rows.length+" sent"}</span></div>
+ <div class="notification-heading"><div><span class="eyebrow">SANKALP COMMUNICATIONS</span><h2><span aria-hidden="true">🔔</span> SANKALP Notification Centre</h2><p class="muted tiny">${isStudent?"Messages from your authorised school and Scouting leaders.":"Send announcements directly to student dashboards."}</p></div><span class="notification-count">${isStudent?unread+" unread":rows.length+" sent"}</span></div>
  ${canSend?`<form id="notification-compose" class="notification-compose">
   <label>Notification title<input name="title" maxlength="140" required placeholder="e.g. Important examination announcement"></label>
   <label>Message<textarea name="message" rows="3" maxlength="5000" required placeholder="Write the message for students…"></textarea></label>
@@ -830,7 +830,7 @@ function buildAdminWorkspace(root){
  const pages=document.createElement("div");pages.className="samagam-pages";
  const addPage=(id,title,nodes=[])=>{const page=document.createElement("section");page.className="samagam-page";page.dataset.page=id;const h=document.createElement("div");h.className="samagam-page-heading";h.innerHTML='<span class="eyebrow">BSG EXAMINATION MANAGEMENT</span><h2>'+title+'</h2>';page.appendChild(h);nodes.filter(Boolean).forEach(n=>page.appendChild(n));pages.appendChild(page)};
  items.forEach(([id,icon,title])=>{const b=document.createElement("button");b.type="button";b.dataset.page=id;b.dataset.title=title;b.innerHTML='<span class="nav-icon">'+icon+'</span><span>'+title+'</span><span class="nav-chevron">›</span>';b.addEventListener("click",()=>openAdminModule(id));nav.appendChild(b)});
- sidebar.appendChild(nav);const sideFoot=document.createElement("div");sideFoot.className="samagam-side-foot";sideFoot.textContent="Independent BSG CBT Portal";sidebar.appendChild(sideFoot);
+ sidebar.appendChild(nav);const sideFoot=document.createElement("div");sideFoot.className="samagam-side-foot";sideFoot.textContent="SANKALP CBT into LMS Portal";sidebar.appendChild(sideFoot);
  const adminProfile=document.createElement("section");adminProfile.className="data-card";adminProfile.innerHTML='<h3>Super Admin Profile</h3><div class="credential-row"><span>Full Name</span><b>'+esc(currentProfile.full_name||"")+'</b></div><div class="credential-row"><span>Registered Email</span><b>'+esc(currentProfile.email||"")+'</b></div><div class="credential-row"><span>Role</span><b>SUPER ADMIN</b></div>';
  addPage("overview","Overview",[stats,quick,notice]);
  addPage("profile","My Profile",[adminProfile]);

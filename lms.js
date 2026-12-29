@@ -7,8 +7,9 @@
   `;
   document.head.appendChild(style);
   const escL = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let selectedCourse=null, courseCache=[];
+  let selectedCourse=null, courseCache=[], hubInstalled=false;
   function addHub(){
+    if(hubInstalled)return;
     const root=document.getElementById('dash-content');
     const nav=root?.querySelector('.samagam-nav');
     const pages=root?.querySelector('.samagam-pages');
@@ -31,6 +32,7 @@
         button.addEventListener('click',()=>{pages?.querySelectorAll('.samagam-page').forEach(p=>p.classList.toggle('active',p===page));nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===button));loadCourses();});
       }
     }
+    hubInstalled=true;
     loadCourses();
   }
   async function loadCourses(){

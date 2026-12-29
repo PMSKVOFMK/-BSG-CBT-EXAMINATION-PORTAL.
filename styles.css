@@ -1238,3 +1238,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .role-access-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .welcome-banner{min-height:320px}
 }
+
+/* Four-role portal access and OYMS cross-link */
+.header-oyms-link{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border:1px solid #ffffff70;border-radius:9px;background:#ffffff12;color:#fff!important}
+.role-access-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:920px;margin:20px auto 26px}
+.role-access-grid .staff-choice{min-height:205px!important}
+.role-access-grid .staff-choice p{min-height:60px}
+@media(max-width:640px){.role-access-grid{grid-template-columns:1fr!important;max-width:100%}.role-access-grid .staff-choice{min-height:0!important}.role-access-grid .staff-choice p{min-height:0}.header-oyms-link{padding:8px 10px;font-size:11px}}

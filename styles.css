@@ -823,3 +823,14 @@ body{background:var(--canvas);color:var(--brand-ink);font-family:Inter,"Segoe UI
  .cbt-public-nav{overflow-x:auto;flex-wrap:nowrap!important}
  .cbt-public-nav a{white-space:nowrap}
 }
+
+
+/* Final verified slideshow fit: never crop the shared OYMS slide artwork. */
+.welcome-banner.has-slide .welcome-visual{background:#f7f5fa!important}
+.welcome-banner.has-slide .hero-slide-photo{
+ object-fit:contain!important;object-position:center!important;
+ width:100%!important;height:100%!important;padding:0!important;
+ background:#f7f5fa!important;opacity:1!important;
+}
+.welcome-banner.has-slide .welcome-visual:after{display:none!important}
+.cbt-gallery-card img{object-fit:contain!important;background:#f7f5fa!important}

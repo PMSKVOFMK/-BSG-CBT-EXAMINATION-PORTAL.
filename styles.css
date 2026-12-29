@@ -966,3 +966,11 @@ body{background:var(--canvas);color:var(--brand-ink);font-family:Inter,"Segoe UI
  #dashboard .notification-centre{padding:15px!important}
  #dashboard .notification-heading{align-items:flex-start!important;flex-direction:column!important}
 }
+
+
+/* Sign-out control: keep it above decorative header layers and fully clickable */
+#dashboard .dash-head{isolation:isolate!important}
+#dashboard .dash-head:after{z-index:0!important;pointer-events:none!important}
+#dashboard .dash-head>div,#dashboard .dash-head #logout{position:relative!important;z-index:3!important}
+#dashboard .dash-head #logout{pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important;flex:0 0 auto!important}
+#dashboard .dash-head #logout:disabled{opacity:.72!important;cursor:wait!important}

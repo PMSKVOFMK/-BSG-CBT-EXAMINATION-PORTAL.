@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-cbt-into-lms-pwa-shell-v5';
+const CACHE_NAME = 'sankalp-cbt-into-lms-pwa-shell-v6';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

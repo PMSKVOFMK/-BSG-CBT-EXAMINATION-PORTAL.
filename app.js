@@ -9,20 +9,33 @@ function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden")
 function showLogin(role){currentRole=role;$("welcome").classList.add("hidden");$("dashboard").classList.add("hidden");$("auth").classList.remove("hidden");$("auth-title").textContent=role==="admin"?"Administrator Login":role[0].toUpperCase()+role.slice(1)+" Login";$("auth-error").textContent=""}
 function goHome(){$("auth").classList.add("hidden");$("dashboard").classList.add("hidden");$("welcome").classList.remove("hidden")}
 const logoutButton=$("logout");
+async function performPortalLogout(){
+ if(logoutButton?.dataset.busy==="1")return;
+ if(logoutButton){logoutButton.dataset.busy="1";logoutButton.disabled=true;logoutButton.textContent="Signing out…";}
+ try{
+  if(db){
+   const result=await withPortalTimeout(db.auth.signOut({scope:"local"}),"Sign out",8000);
+   if(result?.error)throw result.error;
+  }
+ }catch(err){console.error("SANKALP sign out:",err)}
+ finally{
+  try{if(db&&notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null}}catch(err){console.warn("Notification channel cleanup:",err)}
+  try{const projectRef=(cfg.url||"").match(/^https:\/\/([^.]+)\.supabase\.co/i)?.[1];if(projectRef)localStorage.removeItem("sb-"+projectRef+"-auth-token")}catch(err){console.warn("Local session cleanup:",err)}
+  currentProfile=null;currentRole=null;activeExam=null;
+  if(examTimer)clearInterval(examTimer);if(saveTimer)clearTimeout(saveTimer);
+  dashboardLoadPromise=null;dashboardRenderPromise=null;
+  document.body.dataset.portalRole="home";
+  if($("auth-error"))$("auth-error").textContent="";
+  goHome();
+  if(logoutButton){logoutButton.dataset.busy="0";logoutButton.disabled=false;logoutButton.textContent="Sign out ↗"}
+  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+ }
+}
 if(logoutButton){
  logoutButton.type="button";
- logoutButton.addEventListener("click",async(event)=>{
-  event.preventDefault();event.stopPropagation();
-  if(logoutButton.dataset.busy==="1")return;
-  logoutButton.dataset.busy="1";logoutButton.disabled=true;logoutButton.textContent=portalLanguage==="hi"?"लॉग आउट हो रहा है…":"Signing out…";
-  try{
-   if(db)await withPortalTimeout(db.auth.signOut({scope:"local"}),"Sign out",8000);
-  }catch(err){console.error("SANKALP sign out:",err)}
-  try{if(db&&notificationChannel){db.removeChannel(notificationChannel);notificationChannel=null}}catch(err){console.warn("Notification channel cleanup:",err)}
-  currentProfile=null;activeExam=null;clearInterval(examTimer);goHome();
-  logoutButton.dataset.busy="0";logoutButton.disabled=false;logoutButton.textContent=portalLanguage==="hi"?"लॉग आउट ↗":"Sign out ↗";
- });
+ logoutButton.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();void performPortalLogout()},true);
 }
+document.addEventListener("click",event=>{const target=event.target instanceof Element?event.target.closest("#logout"):null;if(target){event.preventDefault();event.stopImmediatePropagation();void performPortalLogout()}},true);
 let dashboardLoadPromise=null;
 async function loadDashboard(){
  if(dashboardLoadPromise)return dashboardLoadPromise;

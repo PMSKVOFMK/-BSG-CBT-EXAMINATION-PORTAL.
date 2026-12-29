@@ -725,20 +725,45 @@ function showLogin(role){
  $("auth-help").textContent=role==="examiner"?"Use the Examiner ID and password issued by the Super Admin.":role==="student"?"Enter your seven-digit Student ID. Your BSG UID number is your password.":role==="admin"?"Use the existing Super Admin account credentials.":"Use the staff email and password assigned to your role.";
  $("auth-error").textContent="";
 }
+function withPortalTimeout(promise,label,ms=18000){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please check your connection and try again.")),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
+let portalLoginInProgress=false;
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();e.stopImmediatePropagation();
+ if(portalLoginInProgress)return;
  if(!ready){$("auth-error").textContent="Database configuration is missing. Reload after setup.";return}
  const identity=$("email").value.trim(),password=$("password").value;
- if(currentRole==="examiner"||currentRole==="student"){
-  const {data,error}=await db.functions.invoke("portal-login",{body:{login_id:identity,password}});
-  if(error||!data?.session){$("auth-error").textContent=data?.error||error?.message||"Invalid Student ID / Examiner ID or password.";return}
-  const {error:setError}=await db.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
-  if(setError){$("auth-error").textContent=setError.message;return}
- }else{
-  const {error}=await db.auth.signInWithPassword({email:identity,password});
-  if(error){$("auth-error").textContent=error.message;return}
+ if(!identity||!password){$("auth-error").textContent="Enter your login ID/email and password.";return}
+ const button=$("login-form").querySelector('button[type="submit"]');
+ const original=button?.innerHTML||"Sign in securely →";
+ portalLoginInProgress=true;
+ if(button){button.disabled=true;button.textContent="Signing in…"}
+ $("auth-error").textContent="Connecting securely to the portal…";
+ try{
+  if(currentRole==="examiner"||currentRole==="student"){
+   const {data,error}=await withPortalTimeout(db.functions.invoke("portal-login",{body:{login_id:identity,password}}),"Login service",18000);
+   if(error||!data?.session)throw new Error(data?.error||error?.message||"Invalid Student ID / Examiner ID or password.");
+   const {error:setError}=await withPortalTimeout(db.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token}),"Session setup",12000);
+   if(setError)throw setError;
+  }else{
+   const {error}=await withPortalTimeout(db.auth.signInWithPassword({email:identity,password}),"Authentication",18000);
+   if(error)throw error;
+  }
+  $("auth-error").textContent="Login successful. Loading your dashboard…";
+  await withPortalTimeout(loadDashboard(),"Dashboard loading",22000);
+  if(!$("dashboard").classList.contains("hidden"))$("auth-error").textContent="";
+ }catch(err){
+  console.error("SANKALP portal login:",err);
+  $("auth-error").textContent=err?.message||"Unable to sign in. Please try again.";
+ }finally{
+  portalLoginInProgress=false;
+  if(button){button.disabled=false;button.innerHTML=original}
  }
- await loadDashboard();
 },true);
 
 async function exportAccountIds(kind){

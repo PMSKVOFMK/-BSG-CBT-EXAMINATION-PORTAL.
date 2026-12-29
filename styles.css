@@ -585,3 +585,29 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .welcome-visual:has(.hero-slide-photo:not(.hidden)) .hero-slide-photo{opacity:1}
 .cbt-gallery-card img{width:100%;height:190px;object-fit:contain;object-position:center;background:#f7f5fa;border-radius:10px;padding:6px}
 @media(max-width:760px){.welcome-visual{min-height:190px}.hero-slide-photo{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}}
+
+/* SANKALP institutional Samagam visual system */
+:root{--navy:#3f176b;--blue:#63359a;--gold:#edbd55;--ink:#29213a;--muted:#746b82;--bg:#f7f4fb;--line:#e7dff0}
+body{background:#f7f4fb}
+.portal-header{background:linear-gradient(105deg,#35105f 0%,#54217f 58%,#6b3994 100%);border-bottom:4px solid #edbd55}
+.portal-header .brand b,.portal-header .brand small{color:#fff}
+.portal-header .staff-link{background:#fff;color:#4d2474;border-color:#fff;border-radius:9px;padding:9px 12px}
+.welcome-banner{background:linear-gradient(118deg,#35105f 0%,#54217f 58%,#75469a 100%);box-shadow:0 16px 38px #35105f22}
+.welcome-copy .eyebrow{color:#f5d88f}
+.hero-action,.primary,.staff-choice-link{background:linear-gradient(110deg,#63359a,#8051ae);color:#fff}
+.hero-action{background:linear-gradient(110deg,#edbd55,#f4d17e);color:#35105f}
+.section-heading h2,.future-heading h2{color:#4a1d72}
+.portal-mark,.card-kicker{color:#8a6420}
+.samagam-quicklinks,.future-management,.portal-howto,.cbt-photo-gallery{border-color:#e7dff0}
+#dashboard .samagam-sidebar{background:linear-gradient(180deg,#35105f 0%,#54217f 58%,#70439a 100%);box-shadow:0 12px 28px #35105f24}
+#dashboard .samagam-nav button.active{background:#ffffff20;box-shadow:inset 3px 0 #edbd55;color:#fff}
+#dashboard .samagam-side-brand>span{background:#ffffff20;color:#f5d88f}
+#dashboard .samagam-page-heading h2{color:#4a1d72}
+#dashboard .samagam-page .data-card,#dashboard .samagam-page .exam-card,#dashboard .samagam-page .tile{border-color:#e7dff0;box-shadow:0 7px 22px #35105f0b}
+#dashboard .samagam-page .table-wrap th{background:#f2ebf8;color:#4a1d72}
+#auth .auth-intro{background:linear-gradient(145deg,#35105f,#54217f 62%,#70439a)}
+#auth .auth-card .primary{background:linear-gradient(110deg,#63359a,#8051ae)}
+.lms-hero{background:linear-gradient(120deg,#35105f,#70439a)}
+.lms-tag{background:#f1e8f8;color:#54217f}
+.lms-progress span{background:#7b4da5}
+@media(max-width:760px){.portal-header{background:linear-gradient(120deg,#35105f,#70439a)}#dashboard .samagam-sidebar{background:linear-gradient(120deg,#35105f,#70439a)}}

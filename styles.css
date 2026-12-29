@@ -354,7 +354,7 @@ body{background:#f6f4f9}
 /* WOSM-inspired editorial hero slideshow and Super Admin publishing tools */
 .welcome-banner{position:relative;overflow:hidden;padding-bottom:76px}
 .welcome-visual{position:relative;overflow:hidden}
-.hero-slide-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:22px;z-index:0}
+.hero-slide-photo{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain;object-position:center;border-radius:16px;z-index:0;background:transparent}
 .welcome-visual:has(.hero-slide-photo:not(.hidden)) .visual-orbit,.welcome-visual:has(.hero-slide-photo:not(.hidden)) .visual-caption,.welcome-visual:has(.hero-slide-photo:not(.hidden)) .visual-number{position:relative;z-index:1;text-shadow:0 2px 12px #24102c88;color:#fff}
 .welcome-visual:has(.hero-slide-photo:not(.hidden)){background:#43205c}
 .welcome-visual:has(.hero-slide-photo:not(.hidden)) .hero-slide-photo{opacity:.88}
@@ -578,3 +578,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:850px){#dashboard{padding:10px;border-radius:0}#dashboard .samagam-layout{grid-template-columns:1fr}#dashboard .samagam-sidebar{position:relative;top:auto;min-height:0}#dashboard .samagam-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#dashboard .dash-head{padding:16px}#dashboard .samagam-nav{grid-template-columns:1fr 1fr}#dashboard .samagam-page .data-card{padding:15px}}
 @media(prefers-reduced-motion:reduce){#dashboard *{transition:none!important}}
+
+/* Fit every uploaded slide to its display area without cropping */
+.welcome-visual{min-width:0;min-height:250px;background:#f5f1fa;border-radius:18px}
+.welcome-visual:has(.hero-slide-photo:not(.hidden)){background:#f5f1fa}
+.welcome-visual:has(.hero-slide-photo:not(.hidden)) .hero-slide-photo{opacity:1}
+.cbt-gallery-card img{width:100%;height:190px;object-fit:contain;object-position:center;background:#f7f5fa;border-radius:10px;padding:6px}
+@media(max-width:760px){.welcome-visual{min-height:190px}.hero-slide-photo{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}}

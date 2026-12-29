@@ -8,7 +8,21 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3500)}
 function showLogin(role){currentRole=role;$("welcome").classList.add("hidden");$("dashboard").classList.add("hidden");$("auth").classList.remove("hidden");$("auth-title").textContent=role==="admin"?"Administrator Login":role[0].toUpperCase()+role.slice(1)+" Login";$("auth-error").textContent=""}
 function goHome(){$("auth").classList.add("hidden");$("dashboard").classList.add("hidden");$("welcome").classList.remove("hidden")}
-$("logout").addEventListener("click",async()=>{if(db)await db.auth.signOut();if(db&&notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null}currentProfile=null;activeExam=null;clearInterval(examTimer);goHome()});
+const logoutButton=$("logout");
+if(logoutButton){
+ logoutButton.type="button";
+ logoutButton.addEventListener("click",async(event)=>{
+  event.preventDefault();event.stopPropagation();
+  if(logoutButton.dataset.busy==="1")return;
+  logoutButton.dataset.busy="1";logoutButton.disabled=true;logoutButton.textContent=portalLanguage==="hi"?"लॉग आउट हो रहा है…":"Signing out…";
+  try{
+   if(db)await withPortalTimeout(db.auth.signOut({scope:"local"}),"Sign out",8000);
+  }catch(err){console.error("SANKALP sign out:",err)}
+  try{if(db&&notificationChannel){db.removeChannel(notificationChannel);notificationChannel=null}}catch(err){console.warn("Notification channel cleanup:",err)}
+  currentProfile=null;activeExam=null;clearInterval(examTimer);goHome();
+  logoutButton.dataset.busy="0";logoutButton.disabled=false;logoutButton.textContent=portalLanguage==="hi"?"लॉग आउट ↗":"Sign out ↗";
+ });
+}
 async function loadDashboard(){
  if(!db){$("auth-error").textContent="Database configuration is missing. Reload after setup.";return}
  const {data:{user},error:userError}=await db.auth.getUser();

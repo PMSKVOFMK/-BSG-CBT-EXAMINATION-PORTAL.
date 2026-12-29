@@ -1,4 +1,4 @@
-/* BSG CBT + LMS learning hub. Uses the existing authenticated Supabase session and RLS. */
+/* SANKALP CBT into LMS learning hub. Uses the existing authenticated Supabase session and RLS. */
 (function(){
   const style = document.createElement('style');
   style.textContent = `
@@ -22,7 +22,7 @@
       if(pages) pages.appendChild(page);
       else {page.classList.add('data-card');root.appendChild(page);}
     }
-    page.innerHTML='<div class="samagam-page-heading"><span class="eyebrow">SANKALP CBT PLUS · LEARN BY DOING</span><h2>Learning Management System</h2><p class="muted">Learning resources and CBT examinations in one integrated portal.</p></div><div id="lms-content" class="lms-shell"><p class="muted">Loading learning courses…</p></div>';
+    page.innerHTML='<div class="samagam-page-heading"><span class="eyebrow">SANKALP CBT INTO LMS PORTAL · LEARN BY DOING</span><h2>Learning Management System</h2><p class="muted">Learning resources and CBT examinations in one integrated portal.</p></div><div id="lms-content" class="lms-shell"><p class="muted">Loading learning courses…</p></div>';
     if(nav){
       if(!button){button=document.createElement('button');button.type='button';button.dataset.page='lms';button.className='lms-nav-added';nav.appendChild(button);}
       button.innerHTML='<span class="nav-icon">📚</span><span>Learning &amp; CBT</span><span class="nav-chevron">›</span>';

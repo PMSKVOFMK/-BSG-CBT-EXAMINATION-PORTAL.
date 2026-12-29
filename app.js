@@ -25,12 +25,20 @@ async function loadDashboard(){
  try{await renderDashboard()}catch(err){$("dash-content").innerHTML='<div class="data-card"><h3>Dashboard could not be loaded</h3><p class="error">'+esc(err?.message||"Please refresh and try again.")+'</p><button class="secondary" type="button" onclick="renderDashboard()">Retry dashboard</button></div>'}
 }
 async function renderDashboard(){
- const root=$("dash-content");root.innerHTML='<p class="muted">Loading workspace…</p>';
- if(currentRole==="admin")await adminDashboard(root);
- else if(currentRole==="examiner")await examinerDashboard(root);
- else if(currentRole==="student")await studentDashboard(root);
- else root.innerHTML='<section class="data-card"><span class="eyebrow">UNIT COMMUNICATIONS</span><h2>Leader workspace</h2><p class="muted">Use the notification centre below to send official updates to your students.</p></section>';
- await renderNotificationCentre(root);
+ const root=$("dash-content");root.innerHTML='<div class="data-card dashboard-loading" role="status"><p class="muted">Loading workspace…</p><p class="muted tiny">Connecting to examination records. If this takes too long, an error and retry option will appear.</p></div>';
+ try{
+  if(currentRole==="admin")await withPortalTimeout(adminDashboard(root),"Super Admin workspace data",16000);
+  else if(currentRole==="examiner")await withPortalTimeout(examinerDashboard(root),"Examiner workspace data",16000);
+  else if(currentRole==="student")await withPortalTimeout(studentDashboard(root),"Student workspace data",16000);
+  else root.innerHTML='<section class="data-card"><span class="eyebrow">UNIT COMMUNICATIONS</span><h2>Leader workspace</h2><p class="muted">Use the notification centre below to send official updates to your students.</p></section>';
+ }catch(err){
+  console.error("SANKALP dashboard workspace:",err);
+  root.innerHTML='<section class="data-card dashboard-error" role="alert"><span class="eyebrow">WORKSPACE CONNECTION</span><h2>Dashboard could not finish loading</h2><p class="error">'+esc(err?.message||"A database request did not complete.")+'</p><p class="muted tiny">Your sign-in is still active. You can retry without signing in again. Existing examination and student records have not been changed.</p><button type="button" class="primary" id="retry-dashboard">Retry workspace loading</button></section>';
+  $("retry-dashboard")?.addEventListener("click",()=>renderDashboard());
+  return;
+ }
+ try{await withPortalTimeout(renderNotificationCentre(root),"Notification centre",10000)}
+ catch(err){console.error("SANKALP notification centre:",err);root.insertAdjacentHTML("beforeend",'<section class="data-card"><p class="muted tiny">Notification centre is temporarily unavailable: '+esc(err?.message||"Connection timed out.")+'</p></section>')}
 }
 async function adminDashboard(root){
  const [{data:exams,error:examError},{count:examiners},{count:students},{count:submissions},{data:examinerProfiles,error:profileError},{data:studentProfiles,error:studentError}]=await Promise.all([
@@ -776,7 +784,7 @@ async function exportAccountIds(kind){
  else{const cols=Object.keys(rows[0]),csv=[cols,...rows.map(r=>cols.map(c=>r[c]))].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="BSG-"+kind+"-IDs.csv";a.click();URL.revokeObjectURL(a.href);}
 }
 async function adminDashboard(root){
- const [{data:exams,error:examErr},{count:examiners},{count:students},{count:submissions},{data:examinerRows,error:listError},{data:candidateRows,error:candidateErr},{data:questions,error:questionErr}]=await Promise.all([
+ const [{data:exams,error:examErr},{count:examiners},{count:students},{count:submissions},{data:examinerRows,error:listError},{data:candidateRows,error:candidateErr},{data:questions,error:questionErr}]=await withPortalTimeout(Promise.all([
   db.from("exams").select("*").order("created_at",{ascending:false}),
   db.from("profiles").select("*",{count:"exact",head:true}).eq("role","examiner"),
   db.from("profiles").select("*",{count:"exact",head:true}).eq("role","student"),
@@ -784,7 +792,7 @@ async function adminDashboard(root){
   db.from("profiles").select("id,full_name,email,examiner_code,section,created_at").eq("role","examiner").order("created_at",{ascending:false}),
   db.from("profiles").select("id,full_name,candidate_id,bsg_uid,section,candidate_level,created_at").eq("role","student").order("created_at",{ascending:false}).limit(250),
   db.from("questions").select("exam_id,id")
- ]);
+ ]),"Super Admin database queries",15000);
  const qCounts={};(questions||[]).forEach(q=>qCounts[q.exam_id]=(qCounts[q.exam_id]||0)+1);
  root.innerHTML=`<div class="stats"><div class="tile"><strong>${exams?.length||0}</strong><span>Question papers</span></div><div class="tile"><strong>${examiners||0}</strong><span>Examiner accounts</span></div><div class="tile"><strong>${students||0}</strong><span>Student accounts</span></div><div class="tile"><strong>${submissions||0}</strong><span>Submissions</span></div></div>
  <div class="admin-module-grid">

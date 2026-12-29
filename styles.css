@@ -1372,5 +1372,75 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Homepage information sections — SANKALP refresh */
 .home-info-section{margin:28px 0 34px;scroll-margin-top:24px}.home-info-section .section-heading{margin-bottom:16px}.home-info-section .section-heading h2{margin:7px 0 8px}.home-info-section .section-heading p{margin:0;color:var(--muted);line-height:1.55}.home-circular-updates{margin:22px 0 30px}.home-update-label{display:inline-block;margin-bottom:10px;color:#54218c;font-size:11px;font-weight:900;letter-spacing:1.7px}.home-update-track{display:flex;align-items:center;gap:16px;overflow-x:auto;padding:15px 17px;border:1px solid #e5d9f0;border-radius:13px;background:linear-gradient(105deg,#fff,#faf6ff);box-shadow:0 5px 18px #32115d0b;scrollbar-width:thin}.home-update-track a{flex:0 0 auto;color:#39205b;text-decoration:none;font-size:13px;font-weight:750}.home-update-track a:hover{color:#7b43b5;text-decoration:underline}.home-update-separator{color:#d1a13e;font-size:10px}.home-notice-card{display:flex;align-items:flex-start;gap:17px;padding:22px;border-radius:16px}.home-notice-icon{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#f2eafa;font-size:25px}.home-notice-card h3{margin:2px 0 8px;color:#35106f}.home-notice-card p{margin:0 0 12px;color:var(--muted);line-height:1.6;font-size:13px}.home-status{display:inline-block;padding:6px 9px;border-radius:7px;background:#fff5df;color:#80560d;font-size:10px;font-weight:900;letter-spacing:.7px}.home-result-login{display:inline-flex;align-items:center;margin-top:5px;text-decoration:none}.home-result-footnote{margin:12px 3px 0;color:var(--muted);font-size:11px;line-height:1.6}.cbt-public-nav{display:none!important}@media(max-width:640px){.home-info-section{margin:24px 0 28px}.home-notice-card{padding:17px;gap:12px}.home-notice-icon{flex-basis:42px;width:42px;height:42px}.home-update-track{gap:12px}.home-update-track a{font-size:12px}}
 
-/* Final SANKALP split-hero slideshow: keep introduction and slide visible together. */
-.welcome-banner.has-slide{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,1.05fr)!important;align-items:stretch!important;gap:22px!important;min-height:340px!important;height:auto!important;padding:28px 28px 76px!important;border-radius:20px!important;background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 12px 34px #32115d12!important;isolation:isolate}.welcome-banner.has-slide:before,.welcome-banner.has-slide:after{display:none!important}.welcome-banner.has-slide .welcome-copy{display:block!important;position:relative!important;inset:auto!important;z-index:2!important;min-width:0!important}.welcome-banner.has-slide .welcome-copy h1{font-size:clamp(30px,4vw,48px)!important}.welcome-banner.has-slide .welcome-copy p{color:var(--muted)!important}.welcome-banner.has-slide .welcome-visual{position:relative!important;inset:auto!important;z-index:1!important;display:block!important;width:100%!important;height:100%!important;min-height:240px!important;max-height:360px!important;border-radius:15px!important;background:#f7f5fa!important;overflow:hidden!important}.welcome-banner.has-slide .hero-slide-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:8px!important;background:#f7f5fa!important;opacity:1!important;border-radius:15px!important}.welcome-banner.has-slide .visual-orbit,.welcome-banner.has-slide .visual-caption,.welcome-banner.has-slide .visual-number{display:none!important}.welcome-banner.has-slide .hero-slide-controls{left:28px!important;bottom:18px!important}.welcome-banner.has-slide .hero-dots button{width:9px;height:9px}@media(max-width:760px){.welcome-banner.has-slide{grid-template-columns:1fr!important;padding:22px 18px 68px!important;gap:15px!important}.welcome-banner.has-slide .welcome-visual{min-height:210px!important;max-height:300px!important}.welcome-banner.has-slide .hero-slide-controls{left:18px!important;bottom:16px!important}}
+/* Final unified SANKALP purple identity — header, hero, login and dashboards. */
+.portal-header{
+ background:linear-gradient(112deg,#32105f 0%,#512078 48%,#6a3290 100%)!important;
+ color:#fff!important;border-bottom:4px solid #e8b849!important;
+ min-height:104px!important;padding:13px clamp(16px,3vw,42px)!important;
+ box-shadow:0 8px 25px #32105f2b!important;
+}
+.portal-header .brand{color:#fff!important;gap:15px!important}
+.portal-header .brand-mark{flex:0 0 58px!important;width:58px!important;height:58px!important;border:2px solid #e8c76f!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 14px #160a2b40!important}
+.portal-header .brand-copy{display:grid!important;gap:5px!important;min-width:0}
+.portal-header .sankalp-brand-chip{background:#ffffff1c!important;color:#fff!important;border:1px solid #ffffff40!important}
+.portal-header .sankalp-brand-chip b{color:#ffd66e!important}
+.portal-header .brand-title{color:#fff!important;font-size:clamp(13px,1.65vw,21px)!important;line-height:1.2!important;letter-spacing:.04em!important}
+.portal-header .brand-subtitle{color:#eadcf6!important;font-size:10px!important;letter-spacing:1.5px!important}
+.portal-header .secure-label{color:#f4eafa!important;border-color:#ffffff35!important}
+.portal-header .staff-link{border:1px solid #ffffff45!important;background:#ffffff14!important;color:#fff!important;border-radius:9px!important;padding:10px 13px!important;font-weight:800!important;text-decoration:none!important}
+.portal-header .staff-link:hover{background:#ffffff27!important;transform:translateY(-1px)}
+.welcome-banner.has-slide{
+ display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(300px,1.1fr)!important;
+ align-items:stretch!important;gap:clamp(18px,3vw,34px)!important;
+ min-height:370px!important;height:auto!important;padding:clamp(25px,3vw,40px)!important;
+ border:1px solid #74459a!important;border-bottom:5px solid #e8b849!important;
+ border-radius:22px!important;background:linear-gradient(118deg,#32105f 0%,#512078 55%,#65358b 100%)!important;
+ box-shadow:0 18px 42px #32105f2a!important;color:#fff!important;isolation:isolate!important;
+}
+.welcome-banner.has-slide:before{display:block!important;content:""!important;position:absolute!important;inset:auto -110px -180px auto!important;width:390px!important;height:390px!important;border-radius:50%!important;background:radial-gradient(circle,#ffffff17,transparent 68%)!important;pointer-events:none!important;z-index:0!important}
+.welcome-banner.has-slide:after{border-color:#ffffff22!important;z-index:0!important}
+.welcome-banner.has-slide .welcome-copy{position:relative!important;inset:auto!important;transform:none!important;z-index:2!important;width:auto!important;max-width:none!important;padding:0!important;text-align:left!important;pointer-events:auto!important}
+.welcome-banner.has-slide .welcome-copy .eyebrow{color:#f7d98c!important}
+.welcome-banner.has-slide .welcome-copy h1{color:#fff!important;font-size:clamp(32px,4vw,52px)!important;line-height:1.06!important}
+.welcome-banner.has-slide .welcome-copy h1 em{color:#ffd66e!important}
+.welcome-banner.has-slide .welcome-copy p{color:#eee4f7!important;line-height:1.7!important}
+.welcome-banner.has-slide .welcome-meta span{border-color:#ffffff48!important;background:#ffffff12!important;color:#fff!important}
+.welcome-banner.has-slide .hero-action{background:#e8b849!important;color:#35145d!important;border-radius:10px!important;font-weight:900!important}
+.welcome-banner.has-slide .welcome-visual{position:relative!important;inset:auto!important;z-index:1!important;display:block!important;width:100%!important;height:100%!important;min-height:270px!important;max-height:380px!important;border:1px solid #ffffff45!important;border-radius:16px!important;overflow:hidden!important;background:#271043!important;box-shadow:0 12px 30px #1b092d55!important}
+.welcome-banner.has-slide .hero-slide-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:0!important;background:#271043!important;opacity:1!important;border-radius:0!important}
+.welcome-banner.has-slide .visual-orbit,.welcome-banner.has-slide .visual-caption,.welcome-banner.has-slide .visual-number{display:none!important}
+.welcome-banner.has-slide .hero-slide-controls{left:clamp(20px,3vw,38px)!important;right:auto!important;bottom:18px!important;z-index:4!important}
+.welcome-banner.has-slide .hero-slide-controls>button{background:#ffffff22!important;border-color:#ffffff65!important}
+.welcome-banner.has-slide .hero-dots button.active{background:#ffd66e!important}
+.home-info-section{border-radius:18px}
+#dashboard{background:linear-gradient(135deg,#f5f0fa 0%,#f8f6fb 52%,#f1eaf7 100%)!important;border:1px solid #e5d8ef!important}
+#dashboard .dash-head{background:linear-gradient(110deg,#32105f 0%,#54247b 65%,#68408c 100%)!important;border:1px solid #6f4a91!important;border-left:5px solid #e8b849!important;border-radius:16px!important;box-shadow:0 10px 28px #32105f20!important}
+#dashboard .dash-head h1,#dashboard .dash-head .eyebrow{color:#fff!important}
+#dashboard .dash-head p{color:#e9ddf2!important}
+#dashboard .dash-head #logout{background:#ffffff18!important;border:1px solid #ffffff50!important;color:#fff!important}
+#dashboard .samagam-sidebar{background:linear-gradient(165deg,#32105f 0%,#512078 58%,#63358a 100%)!important;border:1px solid #74459a!important}
+#dashboard .samagam-nav button.active{background:#ffffff20!important;border-left:3px solid #e8b849!important;color:#fff!important}
+#dashboard .samagam-page-heading h2{color:#45205f!important}
+#dashboard .data-card,#dashboard .tile,#dashboard .exam-card,#dashboard .course-card,#dashboard .lms-card{border-color:#e5d9ee!important;box-shadow:0 7px 22px #32105f0c!important;border-radius:15px!important}
+#dashboard button.primary,#dashboard .primary{background:#62358a!important;color:#fff!important}
+#dashboard button.secondary{background:#f1eaf7!important;color:#512078!important;border:1px solid #e1d2ec!important}
+#auth .auth-intro{background:linear-gradient(135deg,#32105f,#63358a)!important}
+#auth .auth-intro .eyebrow,#auth .auth-intro h1{color:#fff!important}
+#auth .auth-intro p,#auth .auth-note{color:#eee4f7!important}
+#auth .auth-card{border:1px solid #e7ddef!important;box-shadow:0 14px 35px #32105f12!important}
+#auth .auth-card .mini-crest{background:#f1eaf7!important;color:#62358a!important}
+@media(max-width:760px){
+ .portal-header{min-height:0!important;padding:12px 14px!important}
+ .portal-header .brand{width:100%!important;align-items:center!important}
+ .portal-header .brand-mark{width:46px!important;height:46px!important;flex-basis:46px!important}
+ .portal-header .brand-title{font-size:12px!important}
+ .portal-header .brand-subtitle{font-size:9px!important}
+ .portal-header .header-right{width:100%!important;justify-content:flex-start!important;gap:7px!important}
+ .portal-header .staff-link{font-size:10px!important;padding:8px 9px!important}
+ .welcome-banner.has-slide{grid-template-columns:1fr!important;min-height:0!important;padding:23px 18px 68px!important;gap:16px!important}
+ .welcome-banner.has-slide .welcome-visual{min-height:210px!important;height:clamp(210px,58vw,310px)!important;max-height:none!important}
+ .welcome-banner.has-slide .welcome-copy h1{font-size:clamp(30px,8vw,42px)!important}
+ .welcome-banner.has-slide .hero-slide-controls{left:18px!important;bottom:15px!important}
+ #dashboard{padding:10px!important;border-radius:13px!important}
+ #dashboard .dash-head{padding:15px!important}
+}

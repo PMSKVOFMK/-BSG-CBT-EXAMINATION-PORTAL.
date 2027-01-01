@@ -3,6 +3,7 @@
   const style = document.createElement('style');
   style.textContent = `
   .lms-shell{display:grid;gap:16px}.lms-hero{padding:22px;border-radius:16px;background:linear-gradient(120deg,#40117d,#673aa0);color:#fff}.lms-hero h2{margin:5px 0 8px;color:#fff}.lms-hero p{margin:0;color:#f5f2fa;max-width:760px;line-height:1.55}.lms-course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.lms-course-card,.lms-lesson-card{background:#fff;border:1px solid #e3dced;border-radius:14px;padding:16px;box-shadow:0 5px 18px #173c680d}.lms-course-card h3,.lms-lesson-card h3{margin:7px 0;color:#40117d}.lms-tag{display:inline-block;padding:4px 9px;border-radius:99px;background:#f0e9fa;color:#40117d;font-size:11px;font-weight:800}.lms-muted{color:#69788b;font-size:12px;line-height:1.5}.lms-progress{height:8px;background:#e9eef5;border-radius:99px;overflow:hidden;margin:10px 0}.lms-progress span{display:block;height:100%;background:#2d8a63}.lms-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lms-actions button,.lms-actions a{min-height:40px}.lms-staff-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lms-staff-form label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#34465c}.lms-staff-form input,.lms-staff-form select,.lms-staff-form textarea{width:100%;padding:11px;border:1px solid #cbd7e5;border-radius:9px;font:inherit;background:#fff;color:#26364c}.lms-staff-form .wide{grid-column:1/-1}.lms-lesson-list{display:grid;gap:10px;margin-top:14px}.lms-lesson-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border:1px solid #e3eaf2;border-radius:11px}.lms-lesson-view{padding:18px;background:#f7f9fc;border-radius:12px;margin-top:14px;line-height:1.7;white-space:pre-wrap}.lms-empty{padding:20px;border:1px dashed #bdcbdc;border-radius:12px;color:#68798d;text-align:center}.lms-nav-added{border-left:3px solid #e4b64f!important}
+  .lms-catalog-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e3dced;border-radius:14px;padding:16px}.lms-catalog-tools h3{flex-basis:100%;margin:0;color:#40117d}.lms-catalog-tools label{display:grid;gap:5px;flex:1;min-width:150px;font-size:13px;font-weight:700}.lms-catalog-tools input,.lms-catalog-tools select{width:100%;padding:10px;border:1px solid #d7c9e5;border-radius:8px;background:white;color:#24113f}.lms-catalog-tools p{flex-basis:100%;margin:0}.lms-course-card[hidden]{display:none!important}.lms-course-card{border-top:5px solid #6933a0}.lms-course-card h3{font-size:20px}.lms-course-card .lms-progress span{background:#6933a0}.lms-lesson-view{overflow-wrap:anywhere}.lms-lesson-row{background:white}
   @media(max-width:640px){.lms-staff-form{grid-template-columns:1fr}.lms-staff-form .wide{grid-column:auto}.lms-lesson-row{align-items:flex-start;flex-direction:column}}
   `;
   document.head.appendChild(style);
@@ -57,13 +58,16 @@
     const completed=new Set(progress.map(p=>p.lesson_id));
     target.innerHTML='<div class="lms-hero"><span class="lms-tag">LEARNING BY DOING</span><h2>Learn a skill. Practise it. Be Prepared.</h2><p>Study short lessons, complete practical activities, revise your topics and track your learning before taking your assigned CBT examination.</p></div>'+
       (staff?staffPanel():'')+
-      '<div class="lms-course-grid">'+(courseCache.map(c=>{
+      '<div class="lms-catalog-tools"><h3>Explore learning courses</h3><label>Search courses <input type="search" id="lms-search" placeholder="Search by title or topic"></label><label>Stage <select id="lms-stage"><option value="">All stages</option><option>Pravesh</option><option>Pratham Sopan</option><option>Dwitiya Sopan</option><option>Pravesh &amp; Pratham Sopan Combined</option></select></label><p class="lms-muted" id="lms-count" aria-live="polite"></p></div><div class="lms-course-grid">'+(courseCache.map(c=>{
         const ls=lessons.filter(l=>l.course_id===c.id && (staff||l.is_published));
         const done=ls.filter(l=>completed.has(l.id)).length;
         const pct=ls.length?Math.round(done/ls.length*100):0;
-        return '<article class="lms-course-card"><span class="lms-tag">'+escL(c.level)+'</span><h3>'+escL(c.title)+'</h3><p class="lms-muted">'+escL(c.description)+'</p><div class="lms-progress"><span style="width:'+pct+'%"></span></div><p class="lms-muted">'+(staff?ls.length+' lessons · '+(c.status||'draft'):done+' of '+ls.length+' lessons completed')+'</p><div class="lms-actions"><button class="primary" type="button" data-open-course="'+c.id+'">Open course →</button></div></article>';
+        return '<article class="lms-course-card" data-stage="'+escL(c.level)+'" data-search="'+escL(c.title+' '+(c.description||''))+'"><span class="lms-tag">'+escL(c.level)+'</span><h3>'+escL(c.title)+'</h3><p class="lms-muted">'+escL(c.description)+'</p><div class="lms-progress"><span style="width:'+pct+'%"></span></div><p class="lms-muted">'+(staff?ls.length+' lessons · '+(c.status||'draft'):done+' of '+ls.length+' lessons completed')+'</p><div class="lms-actions"><button class="primary" type="button" data-open-course="'+c.id+'">Open course →</button></div></article>';
       }).join('')||'<div class="lms-empty">No courses are published for your level yet. Ask your examiner to assign a learning course.</div>')+'</div><div id="lms-course-detail"></div>';
     target.querySelectorAll('[data-open-course]').forEach(b=>b.addEventListener('click',()=>openCourse(b.dataset.openCourse,lessons,completed,staff)));
+    const search=target.querySelector('#lms-search'),stage=target.querySelector('#lms-stage');
+    const filter=()=>{let count=0;target.querySelectorAll('.lms-course-card').forEach(card=>{const match=(!stage.value||card.dataset.stage===stage.value)&&card.dataset.search.toLowerCase().includes(search.value.trim().toLowerCase());card.hidden=!match;if(match)count++;});target.querySelector('#lms-count').textContent=count+' course(s) shown';};
+    search.addEventListener('input',filter);stage.addEventListener('change',filter);filter();
     if(staff)wireStaffForms();
   }
   function staffPanel(){
@@ -109,7 +113,7 @@
     if(mark)mark.addEventListener('click',async()=>{
       const {error}=await db.from('lms_progress').upsert({lesson_id:lesson.id,student_id:currentProfile.id,completed_at:new Date().toISOString()},{onConflict:'lesson_id,student_id'});
       if(error){toast(error.message);return;}
-      completed.add(lesson.id);toast('Lesson marked completed. Keep practising!');loadCourses();
+      completed.add(lesson.id);toast('Lesson marked completed. Keep practising!');const id=selectedCourse;await loadCourses();if(id){const card=document.querySelector('[data-open-course="'+id+'"]');if(card)card.click();}
     });
     box.scrollIntoView({behavior:'smooth',block:'nearest'});
   }

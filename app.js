@@ -1032,12 +1032,31 @@ function captureAnswer(){
   saveTimer=setTimeout(()=>{saveTimer=null;saveExamProgress()},450);
 }
 function shuffledCopy(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function showExamInstructions(exam,instructions){
+ return new Promise(resolve=>{
+  const previous=document.activeElement;
+  const dialog=document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby","exam-instruction-title");
+  dialog.style.cssText="width:min(620px,calc(100% - 24px));max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:0;color:#24113f;background:white;box-shadow:0 20px 70px #24113f55";
+  dialog.innerHTML='<div style="background:#40117d;color:white;padding:20px"><small> SANKALP · CBT EXAMINATION </small><h2 id="exam-instruction-title" style="margin:5px 0">Examination Instructions</h2></div><div style="padding:20px"><h3 data-title></h3><p data-meta></p><div data-instructions style="white-space:pre-wrap;line-height:1.6"></div><label style="display:flex;gap:12px;align-items:flex-start;background:#f4eafa;padding:15px;border-radius:10px;margin:20px 0;cursor:pointer"><input type="checkbox" data-agree style="width:20px;height:20px;flex:none"><span>I have read and understood the instructions and am ready to start the examination.</span></label><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" data-cancel>Back</button><button type="button" class="primary" data-start disabled>Start Examination →</button></div></div>';
+  dialog.querySelector("[data-title]").textContent=exam.title;
+  dialog.querySelector("[data-meta]").textContent="Duration: "+exam.duration_minutes+" minutes · Maximum marks: "+exam.total_marks;
+  dialog.querySelector("[data-instructions]").textContent=instructions;
+  const agree=dialog.querySelector("[data-agree]"),start=dialog.querySelector("[data-start]");
+  const finish=ok=>{dialog.close();dialog.remove();previous?.focus();resolve(ok)};
+  agree.addEventListener("change",()=>{start.disabled=!agree.checked});
+  start.addEventListener("click",()=>{if(agree.checked)finish(true)});
+  dialog.querySelector("[data-cancel]").addEventListener("click",()=>finish(false));
+  dialog.addEventListener("cancel",e=>{e.preventDefault();finish(false)});
+  document.body.append(dialog);dialog.showModal();agree.focus();
+ });
+}
 async function startExam(id){
-  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
   const {data:exam,error:ee}=await db.from("exams").select("*").eq("id",id).single();
   if(ee||!exam)return toast(ee?.message||"Examination not found.");
   const instructions=exam.instructions||"Read every question carefully. Select one option for MCQs. You can move between questions using the palette. Save your responses before submitting. The server timer starts when you begin. No negative marking.";
-  if(!confirm("EXAMINATION INSTRUCTIONS\n\n"+instructions+"\n\nDuration: "+exam.duration_minutes+" minutes\nMaximum marks: "+exam.total_marks+"\n\nPress OK only when you are ready to start."))return;
+  if(!await showExamInstructions(exam,instructions))return;
+  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
   const {data:started,error:se}=await db.rpc("start_exam",{p_exam_id:id});
   if(se)return toast(se.message);
   const {data:questions,error:qe}=await db.from("questions").select("*").eq("exam_id",id).order("position");

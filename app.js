@@ -1071,3 +1071,27 @@ async function submitExam(auto){
   toast(auto?"Time expired. Your answers were submitted.":"Examination submitted successfully.");
   await studentDashboard($("dash-content"));
 }
+
+/* Member session inactivity: warn at 9 minutes; sign out at 10. */
+(function(){
+ const LIMIT=10*60*1000, WARN=60*1000;
+ let last=Date.now(), warning=null;
+ function reset(){last=Date.now();if(warning){warning.remove();warning=null;}}
+ function check(){
+  if(!currentProfile){reset();return;}
+  const left=LIMIT-(Date.now()-last);
+  if(left<=0){if(warning){warning.remove();warning=null;}void performPortalLogout();return;}
+  if(left<=WARN){
+   if(!warning){
+    warning=document.createElement("div");warning.setAttribute("role","alertdialog");warning.setAttribute("aria-label","Session timeout warning");
+    warning.style.cssText="position:fixed;inset:0;z-index:100000;background:#24113fb3;display:grid;place-items:center;padding:16px";
+    warning.innerHTML='<section style="background:white;color:#24113f;border-radius:16px;padding:24px;width:min(380px,100%);box-shadow:0 12px 45px #0004"><h2>Are you still there?</h2><p>Your session will end due to inactivity in <strong data-idle-count></strong>.</p><button type="button" class="primary" data-stay>Stay signed in</button></section>';
+    document.body.appendChild(warning);warning.querySelector("[data-stay]").onclick=reset;
+   }
+   warning.querySelector("[data-idle-count]").textContent=Math.ceil(left/1000)+" seconds";
+  }
+ }
+ ["pointerdown","keydown","touchstart","scroll"].forEach(e=>document.addEventListener(e,()=>{if(!warning)reset();},{passive:true,capture:true}));
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});
+ setInterval(check,1000);
+})();

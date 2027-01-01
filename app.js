@@ -289,6 +289,7 @@ function buildStudentWorkspace(root){
  const completed=examCards.filter(c=>/submitted|reviewed|published/i.test(c.querySelector(".status")?.textContent||"")).length;
  const stats=document.createElement("div");stats.className="stats";
  stats.innerHTML='<div class="tile"><strong>'+assigned+'</strong><span>Assigned examinations</span></div><div class="tile"><strong>'+open+'</strong><span>Currently open</span></div><div class="tile"><strong>'+completed+'</strong><span>Submitted / completed</span></div><div class="tile"><strong>'+esc((currentProfile.section||"").toUpperCase())+'</strong><span>Scout / Guide section</span></div>';
+ const completion=document.createElement("section");completion.className="sankalp-profile-completion";completion.innerHTML='<div class="sankalp-profile-ring" aria-label="Profile 95 percent complete"><strong>95%</strong></div><div><h3>Profile Completion</h3><p>Your registered details are available. Only the profile photograph is pending; you can continue using the learning and examination portal.</p><span class="photo-note">Photograph pending · Optional for access</span></div>';
  const profile=document.createElement("section");profile.className="data-card";
  profile.innerHTML='<div class="card-kicker">STUDENT PROFILE</div><h3>My registered details</h3><div class="credential-row"><span>Full name</span><b>'+esc(currentProfile.full_name||"")+'</b></div><div class="credential-row"><span>Student ID</span><b>'+esc(currentProfile.candidate_id||"—")+'</b></div><div class="credential-row"><span>Section</span><b>'+esc((currentProfile.section||"").toUpperCase())+'</b></div><div class="credential-row"><span>Scout / Guide Number</span><b>'+esc(currentProfile.scout_guide_number||"—")+'</b></div><div class="credential-row"><span>Examination level</span><b>'+esc(currentProfile.candidate_level||"—")+'</b></div><div class="credential-row"><span>Father name</span><b>'+esc(currentProfile.father_name||"—")+'</b></div><p class="muted tiny">Your BSG UID is used as your initial password. It is not displayed in your profile.</p>';
  const help=document.createElement("section");help.className="data-card";
@@ -303,9 +304,9 @@ function buildStudentWorkspace(root){
  items.forEach(([id,icon,title])=>{const b=document.createElement("button");b.type="button";b.dataset.page=id;b.dataset.title=title;b.innerHTML='<span class="nav-icon">'+icon+'</span><span>'+title+'</span><span class="nav-chevron">›</span>';b.addEventListener("click",()=>openAdminModule(id));nav.appendChild(b)});
  sidebar.appendChild(nav);const foot=document.createElement("div");foot.className="samagam-side-foot";foot.textContent="Student access · Your own examinations only";sidebar.appendChild(foot);
  const welcome=document.createElement("section");welcome.className="data-card";welcome.innerHTML='<div class="card-kicker">WELCOME TO YOUR EXAMINATION DESK</div><h3>Welcome, '+esc(currentProfile.full_name||"Student")+'</h3><p class="muted">Your assigned examinations, admit cards and published results appear in My Examinations.</p>';
- addPage("overview","Student Overview",[welcome,stats]);
+ addPage("overview","Student Overview",[welcome,completion,stats]);
  addPage("myexams","My Examinations",[examContent]);
- addPage("profile","My Profile",[profile]);
+ addPage("profile","My Profile",[completion.cloneNode(true),profile]);
  addPage("help","Examination Instructions",[help]);
  shell.appendChild(sidebar);shell.appendChild(pages);root.replaceChildren(shell);openAdminModule("overview");
 }

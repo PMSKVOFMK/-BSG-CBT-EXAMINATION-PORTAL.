@@ -162,13 +162,13 @@ function buildAdminWorkspace(root,studentProfiles=[]){
  sidebar.innerHTML='<div class="samagam-side-brand"><span>⚜</span><div><b>STAFF WORKSPACE</b><small>Super Admin Control Desk</small></div></div><div class="samagam-nav-label">MAIN MENU</div>';
  const nav=document.createElement("nav");nav.className="samagam-nav";const pages=document.createElement("div");pages.className="samagam-pages";
  const add=(id,title,nodes)=>{const p=document.createElement("section");p.className="samagam-page";p.dataset.page=id;const h=document.createElement("div");h.className="samagam-page-heading";h.innerHTML='<span class="eyebrow">BHARAT SCOUTS &amp; GUIDES · CBT</span><h2>'+title+'</h2>';p.appendChild(h);nodes.filter(Boolean).forEach(n=>p.appendChild(n));pages.appendChild(p)};
- const items=[["overview","▦","Dashboard"],["students","♙","Student Register"],["examiners","♙","Examiner Profiles"],["exams","◷","Examination Management"],["reports","▤","Results & Exports"],["lms","▣","LMS · Coming Soon"]];
+ const items=[["overview","▦","Dashboard"],["students","♙","Student Register"],["examiners","♙","Examiner Profiles"],["exams","◷","Examination Management"],["reports","▤","Results & Exports"],["lms","▣","Learning Management System"]];
  items.forEach(([id,ic,title])=>{const b=document.createElement("button");b.type="button";b.dataset.page=id;b.innerHTML='<span class="nav-icon">'+ic+'</span><span>'+title+'</span><span class="nav-chevron">›</span>';b.addEventListener("click",()=>{pages.querySelectorAll(".samagam-page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));applyPortalLanguage()});nav.appendChild(b)});
  sidebar.appendChild(nav);const foot=document.createElement("div");foot.className="samagam-side-foot";foot.textContent="Super Admin · Full administration access";sidebar.appendChild(foot);
  add("overview","Dashboard Overview",[stats,notice]);
  add("students","Student Register",[studentRegister]);
  add("examiners","Examiner Profiles",[profile]);
- const lmsNotice=document.createElement("section");lmsNotice.className="data-card lms-coming-soon";lmsNotice.innerHTML='<div class="card-kicker">FUTURE MODULE</div><h3>Learning Management System</h3><p class="muted">Coming in Future</p><p class="muted tiny">This section is reserved for learning materials, lessons, practice activities and learning progress. It is not active yet.</p>';
+ const lmsNotice=document.createElement("section");lmsNotice.className="data-card lms-coming-soon";lmsNotice.innerHTML='<div class="card-kicker">FUTURE MODULE</div><h3>Learning Management System</h3><p class="muted">Learning resources</p><p class="muted tiny">Open the Learning &amp; CBT workspace to view available courses and lessons.</p>';
  add("lms","Learning Management System",[lmsNotice]);
  add("exams","Examination Management",[examControl,examList]);
  add("reports","Results & Exports",[examList.cloneNode(true)]);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-cbt-lms-homepage-gateway-v24';
+const CACHE_NAME = 'sankalp-cbt-lms-home-recovery-v25';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
